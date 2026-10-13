@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../guest/welcome.dart';
 import '../resources/color_resources.dart';
 import 'admin_profile.dart';
-import 'local_products.dart';
 import 'manage_brands.dart';
 import 'manage_categories.dart';
 import 'manage_customers.dart';
@@ -126,12 +125,6 @@ class AdminDashboardPage extends StatelessWidget {
               'Manage Products',
               Icons.inventory_2_outlined,
               const ManageProductsPage(),
-            ),
-            menuCard(
-              context,
-              'Local Products',
-              Icons.save_outlined,
-              const LocalProductsPage(),
             ),
             menuCard(
               context,

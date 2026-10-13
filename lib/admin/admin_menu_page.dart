@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
-import 'local_products.dart';
 import 'manage_brands.dart';
 import 'manage_categories.dart';
 import 'manage_customers.dart';
@@ -122,13 +121,6 @@ class AdminMenuPage extends StatelessWidget {
             'Add, edit and remove what the shop sells',
             Icons.inventory_2_outlined,
             const ManageProductsPage(),
-          ),
-          tile(
-            context,
-            'Local Products',
-            'Register items on the phone with Load and Save',
-            Icons.save_outlined,
-            const LocalProductsPage(),
           ),
           tile(
             context,

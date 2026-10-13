@@ -5,8 +5,8 @@ aur har page me kitne widgets hain.
 Sirf wo widgets count hue hain jo code me sach me use hue hain, comment nahi.
 
 - Total screens/files: 60
-- Total widget types used: 758
-- Total widget uses: 1633
+- Total widget types used: 743
+- Total widget uses: 1586
 
 ## 1. Har page me kitne widgets
 
@@ -15,47 +15,47 @@ Widget types = alag alag widget. Total uses = wo widget kitni baar code me likha
 | # | Page (file) | Lines | Widget types | Total uses |
 |---|-------------|-------|--------------|------------|
 | 1 | `guest/home.dart` | 518 | 24 | 78 |
-| 2 | `admin/local_products.dart` | 658 | 20 | 70 |
+| 2 | `admin/stock_management.dart` | 443 | 25 | 64 |
 | 3 | `guest/browse_products.dart` | 451 | 24 | 61 |
 | 4 | `admin/reports_page.dart` | 548 | 18 | 58 |
 | 5 | `admin/manage_products.dart` | 397 | 26 | 56 |
-| 6 | `admin/stock_management.dart` | 425 | 26 | 54 |
-| 7 | `guest/product_details.dart` | 326 | 19 | 52 |
-| 8 | `user/order_summary.dart` | 368 | 20 | 49 |
-| 9 | `user/my_orders.dart` | 307 | 18 | 47 |
-| 10 | `admin/manage_orders.dart` | 321 | 19 | 47 |
-| 11 | `admin/admin_profile.dart` | 346 | 22 | 46 |
+| 6 | `guest/product_details.dart` | 326 | 19 | 52 |
+| 7 | `user/order_summary.dart` | 368 | 20 | 49 |
+| 8 | `user/my_orders.dart` | 307 | 18 | 47 |
+| 9 | `admin/manage_orders.dart` | 321 | 19 | 47 |
+| 10 | `admin/admin_profile.dart` | 346 | 22 | 46 |
+| 11 | `guest/contact_shop.dart` | 265 | 15 | 42 |
 | 12 | `signup.dart` | 332 | 18 | 42 |
-| 13 | `guest/contact_shop.dart` | 265 | 15 | 42 |
+| 13 | `login.dart` | 356 | 21 | 41 |
 | 14 | `guest/select_product.dart` | 345 | 16 | 41 |
-| 15 | `login.dart` | 356 | 21 | 41 |
-| 16 | `user/my_profile.dart` | 302 | 16 | 39 |
-| 17 | `components/product_form.dart` | 441 | 20 | 39 |
-| 18 | `user/order_success.dart` | 236 | 17 | 38 |
-| 19 | `user/payment.dart` | 297 | 15 | 38 |
-| 20 | `admin/manage_customers.dart` | 277 | 19 | 38 |
+| 15 | `user/my_profile.dart` | 308 | 16 | 39 |
+| 16 | `components/product_form.dart` | 441 | 20 | 39 |
+| 17 | `user/order_success.dart` | 236 | 17 | 38 |
+| 18 | `user/payment.dart` | 297 | 15 | 38 |
+| 19 | `admin/manage_customers.dart` | 300 | 19 | 38 |
+| 20 | `components/category_form.dart` | 303 | 20 | 36 |
 | 21 | `components/brand_form.dart` | 325 | 20 | 36 |
 | 22 | `admin/manage_brands.dart` | 206 | 18 | 36 |
-| 23 | `components/category_form.dart` | 303 | 20 | 36 |
-| 24 | `guest/compare_products.dart` | 245 | 16 | 34 |
+| 23 | `guest/compare_products.dart` | 245 | 16 | 34 |
+| 24 | `user/wishlist.dart` | 224 | 17 | 34 |
 | 25 | `admin/edit_admin_profile.dart` | 238 | 20 | 34 |
-| 26 | `user/wishlist.dart` | 224 | 17 | 34 |
-| 27 | `admin/admin_login.dart` | 230 | 19 | 33 |
-| 28 | `user/edit_address.dart` | 218 | 14 | 32 |
-| 29 | `admin/manage_categories.dart` | 175 | 17 | 31 |
-| 30 | `user/change_password.dart` | 254 | 16 | 30 |
-| 31 | `user/edit_profile.dart` | 209 | 16 | 28 |
-| 32 | `guest/welcome.dart` | 153 | 14 | 27 |
-| 33 | `components/admin/product_form.dart` | 117 | 9 | 24 |
-| 34 | `guest/categories_page.dart` | 179 | 11 | 22 |
-| 35 | `admin/customer_details.dart` | 179 | 10 | 21 |
-| 36 | `admin/admin_dashboard.dart` | 177 | 11 | 19 |
-| 37 | `components/admin/order_detail_sheet.dart` | 133 | 11 | 19 |
-| 38 | `admin/admin_menu_page.dart` | 203 | 10 | 18 |
-| 39 | `guest/brand_products.dart` | 129 | 11 | 17 |
-| 40 | `components/admin/product_card.dart` | 113 | 8 | 15 |
-| 41 | `components/guest_page.dart` | 87 | 6 | 15 |
-| 42 | `admin/dashboard_stats.dart` | 101 | 5 | 13 |
+| 26 | `admin/admin_login.dart` | 230 | 19 | 33 |
+| 27 | `user/edit_address.dart` | 233 | 14 | 32 |
+| 28 | `admin/manage_categories.dart` | 175 | 17 | 31 |
+| 29 | `user/change_password.dart` | 254 | 16 | 30 |
+| 30 | `user/edit_profile.dart` | 224 | 16 | 28 |
+| 31 | `guest/welcome.dart` | 153 | 14 | 27 |
+| 32 | `components/admin/product_form.dart` | 117 | 9 | 24 |
+| 33 | `guest/categories_page.dart` | 179 | 11 | 22 |
+| 34 | `admin/customer_details.dart` | 179 | 10 | 21 |
+| 35 | `admin/admin_dashboard.dart` | 170 | 11 | 19 |
+| 36 | `components/admin/order_detail_sheet.dart` | 133 | 11 | 19 |
+| 37 | `admin/admin_menu_page.dart` | 195 | 10 | 18 |
+| 38 | `guest/brand_products.dart` | 129 | 11 | 17 |
+| 39 | `components/admin/product_card.dart` | 113 | 8 | 15 |
+| 40 | `components/guest_page.dart` | 87 | 6 | 15 |
+| 41 | `admin/dashboard_stats.dart` | 101 | 5 | 13 |
+| 42 | `components/admin/touch_slider.dart` | 178 | 6 | 13 |
 | 43 | `splash.dart` | 85 | 8 | 11 |
 | 44 | `components/admin/animated_number.dart` | 85 | 4 | 10 |
 | 45 | `components/admin/low_stock_row.dart` | 74 | 8 | 9 |
@@ -70,7 +70,7 @@ Widget types = alag alag widget. Total uses = wo widget kitni baar code me likha
 | 54 | `main.dart` | 28 | 2 | 2 |
 | 55 | `admin/add_product.dart` | 17 | 1 | 1 |
 | 56 | `admin/add_category.dart` | 11 | 1 | 1 |
-| 57 | `admin/add_brand.dart` | 18 | 1 | 1 |
+| 57 | `admin/add_brand.dart` | 19 | 1 | 1 |
 | 58 | `admin/edit_product.dart` | 24 | 1 | 1 |
 | 59 | `admin/edit_category.dart` | 11 | 1 | 1 |
 | 60 | `admin/edit_brand.dart` | 24 | 1 | 1 |
@@ -95,26 +95,26 @@ Widget types = alag alag widget. Total uses = wo widget kitni baar code me likha
 | 11 | `admin/edit_brand.dart` | StatelessWidget |
 | 12 | `admin/edit_category.dart` | StatelessWidget |
 | 13 | `admin/edit_product.dart` | StatelessWidget |
-| 14 | `admin/local_products.dart` | Scaffold, AppBar, Column, Row, Container, StatelessWidget, StatefulWidget |
-| 15 | `admin/low_stock_section.dart` | Column, StatelessWidget |
-| 16 | `admin/manage_brands.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
-| 17 | `admin/manage_categories.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
-| 18 | `admin/manage_customers.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
-| 19 | `admin/manage_orders.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
-| 20 | `admin/manage_products.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
-| 21 | `admin/recent_orders_section.dart` | Column, StatelessWidget |
-| 22 | `admin/reports_page.dart` | Scaffold, AppBar, Column, Row, Container, StatefulWidget |
-| 23 | `admin/stock_management.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
-| 24 | `components/admin/animated_number.dart` | Container, StatelessWidget |
-| 25 | `components/admin/loading_ring.dart` | Container, StatefulWidget |
-| 26 | `components/admin/low_stock_row.dart` | Column, Row, Container, StatelessWidget |
-| 27 | `components/admin/order_detail_sheet.dart` | Row, Container, StatelessWidget |
-| 28 | `components/admin/product_card.dart` | Column, Row, Container, StatelessWidget |
-| 29 | `components/admin/product_form.dart` | Column, Row, Container, StatelessWidget |
-| 30 | `components/admin/pulsing_dot.dart` | Container, StatefulWidget |
-| 31 | `components/admin/recent_order_row.dart` | Column, Row, Container, StatelessWidget |
-| 32 | `components/admin/section_box.dart` | Column, Row, Container, StatelessWidget |
-| 33 | `components/admin/stat_card.dart` | Column, Row, Container, StatelessWidget |
+| 14 | `admin/low_stock_section.dart` | Column, StatelessWidget |
+| 15 | `admin/manage_brands.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
+| 16 | `admin/manage_categories.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
+| 17 | `admin/manage_customers.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
+| 18 | `admin/manage_orders.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
+| 19 | `admin/manage_products.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
+| 20 | `admin/recent_orders_section.dart` | Column, StatelessWidget |
+| 21 | `admin/reports_page.dart` | Scaffold, AppBar, Column, Row, Container, StatefulWidget |
+| 22 | `admin/stock_management.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
+| 23 | `components/admin/animated_number.dart` | Container, StatelessWidget |
+| 24 | `components/admin/loading_ring.dart` | Container, StatefulWidget |
+| 25 | `components/admin/low_stock_row.dart` | Column, Row, Container, StatelessWidget |
+| 26 | `components/admin/order_detail_sheet.dart` | Row, Container, StatelessWidget |
+| 27 | `components/admin/product_card.dart` | Column, Row, Container, StatelessWidget |
+| 28 | `components/admin/product_form.dart` | Column, Row, Container, StatelessWidget |
+| 29 | `components/admin/pulsing_dot.dart` | Container, StatefulWidget |
+| 30 | `components/admin/recent_order_row.dart` | Column, Row, Container, StatelessWidget |
+| 31 | `components/admin/section_box.dart` | Column, Row, Container, StatelessWidget |
+| 32 | `components/admin/stat_card.dart` | Column, Row, Container, StatelessWidget |
+| 33 | `components/admin/touch_slider.dart` | Container, StatefulWidget |
 | 34 | `components/brand_form.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
 | 35 | `components/category_form.dart` | Scaffold, AppBar, SafeArea, Column, Row, Container, StatefulWidget |
 | 36 | `components/guest_page.dart` | Scaffold, AppBar, BottomNavigationBar, SafeArea, StatelessWidget |
@@ -152,45 +152,44 @@ Widget types = alag alag widget. Total uses = wo widget kitni baar code me likha
 | 3 | `admin/admin_menu_page.dart` | Icon |
 | 4 | `admin/admin_profile.dart` | ElevatedButton, TextButton, TextField, AlertDialog, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
 | 5 | `admin/edit_admin_profile.dart` | ElevatedButton, OutlinedButton, IconButton, TextFormField, Form, SnackBar, ScaffoldMessenger, Image.asset, Icon |
-| 6 | `admin/local_products.dart` | ElevatedButton, OutlinedButton, IconButton, TextField, SnackBar, ScaffoldMessenger, CircularProgressIndicator, Icon |
-| 7 | `admin/manage_brands.dart` | ElevatedButton, IconButton, TextField, SnackBar, ScaffoldMessenger, Image.asset, Icon |
-| 8 | `admin/manage_categories.dart` | ElevatedButton, IconButton, TextField, SnackBar, ScaffoldMessenger, Icon |
-| 9 | `admin/manage_customers.dart` | IconButton, TextField, SnackBar, ScaffoldMessenger, Icon |
-| 10 | `admin/manage_orders.dart` | ElevatedButton, OutlinedButton, TextField, SnackBar, ScaffoldMessenger, Icon, Divider |
-| 11 | `admin/manage_products.dart` | ElevatedButton, OutlinedButton, TextButton, IconButton, FloatingActionButton, Checkbox, TextField, AlertDialog, SnackBar, ScaffoldMessenger, Image.asset, Icon |
-| 12 | `admin/reports_page.dart` | OutlinedButton, DropdownButton, Switch, SwitchListTile, showDatePicker, Icon, Divider |
-| 13 | `admin/stock_management.dart` | OutlinedButton, TextButton, Checkbox, CheckboxListTile, Slider, TextField, AlertDialog, ExpansionTile, SnackBar, ScaffoldMessenger, LinearProgressIndicator, Icon, Divider |
-| 14 | `components/admin/low_stock_row.dart` | TextButton, Icon |
-| 15 | `components/admin/order_detail_sheet.dart` | IconButton, showModalBottomSheet, Icon |
-| 16 | `components/admin/product_card.dart` | IconButton, Icon |
-| 17 | `components/admin/product_form.dart` | ElevatedButton, OutlinedButton, TextField |
-| 18 | `components/admin/stat_card.dart` | Icon |
-| 19 | `components/brand_form.dart` | ElevatedButton, OutlinedButton, TextButton, TextFormField, Form, SnackBar, ScaffoldMessenger, CircularProgressIndicator, Image.asset, Icon |
-| 20 | `components/category_form.dart` | ElevatedButton, OutlinedButton, TextButton, TextFormField, Form, SnackBar, ScaffoldMessenger, CircularProgressIndicator, Image.asset, Icon |
-| 21 | `components/guest_page.dart` | Icon |
-| 22 | `components/product_form.dart` | ElevatedButton, OutlinedButton, TextButton, DropdownButton, DropdownButtonFormField, TextFormField, Form, SnackBar, ScaffoldMessenger, CircularProgressIndicator, Image.asset, Icon |
-| 23 | `guest/brand_products.dart` | OutlinedButton, Image.asset |
-| 24 | `guest/browse_products.dart` | ElevatedButton, IconButton, DropdownButton, TextField, SnackBar, ScaffoldMessenger, Image.asset, Icon |
-| 25 | `guest/categories_page.dart` | Image.asset, Icon |
-| 26 | `guest/compare_products.dart` | ElevatedButton, OutlinedButton, SnackBar, ScaffoldMessenger, Image.asset |
-| 27 | `guest/contact_shop.dart` | ElevatedButton, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
-| 28 | `guest/home.dart` | ElevatedButton, TextButton, IconButton, TextField, SnackBar, ScaffoldMessenger, Image.asset, Icon |
-| 29 | `guest/product_details.dart` | ElevatedButton, OutlinedButton, IconButton, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
-| 30 | `guest/select_product.dart` | ElevatedButton, DropdownButton, TextField, SnackBar, ScaffoldMessenger, Image.asset, Icon |
-| 31 | `guest/welcome.dart` | ElevatedButton, OutlinedButton, Image.asset, Icon |
-| 32 | `login.dart` | ElevatedButton, TextButton, IconButton, TextFormField, Form, SnackBar, ScaffoldMessenger, CircularProgressIndicator, Icon |
-| 33 | `resources/theme_resources.dart` | ElevatedButton, OutlinedButton |
-| 34 | `signup.dart` | ElevatedButton, TextButton, TextFormField, Form, SnackBar, ScaffoldMessenger, CircularProgressIndicator, Image.asset, Icon |
-| 35 | `splash.dart` | CircularProgressIndicator, Image.asset |
-| 36 | `user/change_password.dart` | ElevatedButton, OutlinedButton, IconButton, TextFormField, Form, SnackBar, ScaffoldMessenger, Icon |
-| 37 | `user/edit_address.dart` | ElevatedButton, OutlinedButton, TextFormField, Form, SnackBar, ScaffoldMessenger, Icon |
-| 38 | `user/edit_profile.dart` | ElevatedButton, OutlinedButton, TextFormField, Form, SnackBar, ScaffoldMessenger, Icon |
-| 39 | `user/my_orders.dart` | ElevatedButton, OutlinedButton, TextField, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
-| 40 | `user/my_profile.dart` | TextButton, SnackBar, ScaffoldMessenger, Icon, Divider |
-| 41 | `user/order_success.dart` | ElevatedButton, OutlinedButton, TextButton, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
-| 42 | `user/order_summary.dart` | ElevatedButton, TextButton, IconButton, TextField, TextFormField, Form, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
-| 43 | `user/payment.dart` | ElevatedButton, OutlinedButton, SnackBar, ScaffoldMessenger, Image.asset, Icon |
-| 44 | `user/wishlist.dart` | ElevatedButton, OutlinedButton, IconButton, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
+| 6 | `admin/manage_brands.dart` | ElevatedButton, IconButton, TextField, SnackBar, ScaffoldMessenger, Image.asset, Icon |
+| 7 | `admin/manage_categories.dart` | ElevatedButton, IconButton, TextField, SnackBar, ScaffoldMessenger, Icon |
+| 8 | `admin/manage_customers.dart` | IconButton, TextField, SnackBar, ScaffoldMessenger, Icon |
+| 9 | `admin/manage_orders.dart` | ElevatedButton, OutlinedButton, TextField, SnackBar, ScaffoldMessenger, Icon, Divider |
+| 10 | `admin/manage_products.dart` | ElevatedButton, OutlinedButton, TextButton, IconButton, FloatingActionButton, Checkbox, TextField, AlertDialog, SnackBar, ScaffoldMessenger, Image.asset, Icon |
+| 11 | `admin/reports_page.dart` | OutlinedButton, DropdownButton, Switch, SwitchListTile, showDatePicker, Icon, Divider |
+| 12 | `admin/stock_management.dart` | ElevatedButton, OutlinedButton, TextButton, IconButton, TextField, AlertDialog, ExpansionTile, SnackBar, ScaffoldMessenger, LinearProgressIndicator, Icon, Divider |
+| 13 | `components/admin/low_stock_row.dart` | TextButton, Icon |
+| 14 | `components/admin/order_detail_sheet.dart` | IconButton, showModalBottomSheet, Icon |
+| 15 | `components/admin/product_card.dart` | IconButton, Icon |
+| 16 | `components/admin/product_form.dart` | ElevatedButton, OutlinedButton, TextField |
+| 17 | `components/admin/stat_card.dart` | Icon |
+| 18 | `components/brand_form.dart` | ElevatedButton, OutlinedButton, TextButton, TextFormField, Form, SnackBar, ScaffoldMessenger, CircularProgressIndicator, Image.asset, Icon |
+| 19 | `components/category_form.dart` | ElevatedButton, OutlinedButton, TextButton, TextFormField, Form, SnackBar, ScaffoldMessenger, CircularProgressIndicator, Image.asset, Icon |
+| 20 | `components/guest_page.dart` | Icon |
+| 21 | `components/product_form.dart` | ElevatedButton, OutlinedButton, TextButton, DropdownButton, DropdownButtonFormField, TextFormField, Form, SnackBar, ScaffoldMessenger, CircularProgressIndicator, Image.asset, Icon |
+| 22 | `guest/brand_products.dart` | OutlinedButton, Image.asset |
+| 23 | `guest/browse_products.dart` | ElevatedButton, IconButton, DropdownButton, TextField, SnackBar, ScaffoldMessenger, Image.asset, Icon |
+| 24 | `guest/categories_page.dart` | Image.asset, Icon |
+| 25 | `guest/compare_products.dart` | ElevatedButton, OutlinedButton, SnackBar, ScaffoldMessenger, Image.asset |
+| 26 | `guest/contact_shop.dart` | ElevatedButton, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
+| 27 | `guest/home.dart` | ElevatedButton, TextButton, IconButton, TextField, SnackBar, ScaffoldMessenger, Image.asset, Icon |
+| 28 | `guest/product_details.dart` | ElevatedButton, OutlinedButton, IconButton, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
+| 29 | `guest/select_product.dart` | ElevatedButton, DropdownButton, TextField, SnackBar, ScaffoldMessenger, Image.asset, Icon |
+| 30 | `guest/welcome.dart` | ElevatedButton, OutlinedButton, Image.asset, Icon |
+| 31 | `login.dart` | ElevatedButton, TextButton, IconButton, TextFormField, Form, SnackBar, ScaffoldMessenger, CircularProgressIndicator, Icon |
+| 32 | `resources/theme_resources.dart` | ElevatedButton, OutlinedButton |
+| 33 | `signup.dart` | ElevatedButton, TextButton, TextFormField, Form, SnackBar, ScaffoldMessenger, CircularProgressIndicator, Image.asset, Icon |
+| 34 | `splash.dart` | CircularProgressIndicator, Image.asset |
+| 35 | `user/change_password.dart` | ElevatedButton, OutlinedButton, IconButton, TextFormField, Form, SnackBar, ScaffoldMessenger, Icon |
+| 36 | `user/edit_address.dart` | ElevatedButton, OutlinedButton, TextFormField, Form, SnackBar, ScaffoldMessenger, Icon |
+| 37 | `user/edit_profile.dart` | ElevatedButton, OutlinedButton, TextFormField, Form, SnackBar, ScaffoldMessenger, Icon |
+| 38 | `user/my_orders.dart` | ElevatedButton, OutlinedButton, TextField, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
+| 39 | `user/my_profile.dart` | TextButton, SnackBar, ScaffoldMessenger, Icon, Divider |
+| 40 | `user/order_success.dart` | ElevatedButton, OutlinedButton, TextButton, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
+| 41 | `user/order_summary.dart` | ElevatedButton, TextButton, IconButton, TextField, TextFormField, Form, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
+| 42 | `user/payment.dart` | ElevatedButton, OutlinedButton, SnackBar, ScaffoldMessenger, Image.asset, Icon |
+| 43 | `user/wishlist.dart` | ElevatedButton, OutlinedButton, IconButton, SnackBar, ScaffoldMessenger, Image.asset, Icon, Divider |
 
 ## Unit 4 - Positioning and lists
 
@@ -203,22 +202,22 @@ Widget types = alag alag widget. Total uses = wo widget kitni baar code me likha
 | 5 | `admin/customer_details.dart` | Center, SizedBox, Expanded, SingleChildScrollView |
 | 6 | `admin/dashboard_stats.dart` | SizedBox, Expanded |
 | 7 | `admin/edit_admin_profile.dart` | Center, SizedBox, Stack, Positioned, SingleChildScrollView |
-| 8 | `admin/local_products.dart` | Center, Padding, SizedBox, Expanded, SingleChildScrollView |
-| 9 | `admin/manage_brands.dart` | Padding, SizedBox, Expanded, ListView |
-| 10 | `admin/manage_categories.dart` | Padding, SizedBox, Expanded, ListView |
-| 11 | `admin/manage_customers.dart` | Center, Padding, SizedBox, Expanded, ListView, FutureBuilder, RefreshIndicator |
-| 12 | `admin/manage_orders.dart` | Padding, SizedBox, Expanded, ListView, SingleChildScrollView |
-| 13 | `admin/manage_products.dart` | Center, Padding, SizedBox, Expanded, ListView, Wrap |
-| 14 | `admin/reports_page.dart` | Padding, SizedBox, Expanded, Table, SingleChildScrollView |
-| 15 | `admin/stock_management.dart` | Center, Align, Padding, SizedBox, Expanded, ListView |
-| 16 | `components/admin/loading_ring.dart` | Align, SizedBox |
-| 17 | `components/admin/low_stock_row.dart` | SizedBox, Expanded |
-| 18 | `components/admin/order_detail_sheet.dart` | Center, Padding, SizedBox, ListView, Table |
-| 19 | `components/admin/product_card.dart` | SizedBox, Expanded |
-| 20 | `components/admin/product_form.dart` | SizedBox, Expanded |
-| 21 | `components/admin/recent_order_row.dart` | SizedBox, Expanded |
-| 22 | `components/admin/section_box.dart` | SizedBox, Expanded |
-| 23 | `components/admin/stat_card.dart` | SizedBox, Expanded |
+| 8 | `admin/manage_brands.dart` | Padding, SizedBox, Expanded, ListView |
+| 9 | `admin/manage_categories.dart` | Padding, SizedBox, Expanded, ListView |
+| 10 | `admin/manage_customers.dart` | Center, Padding, SizedBox, Expanded, ListView, FutureBuilder, RefreshIndicator |
+| 11 | `admin/manage_orders.dart` | Padding, SizedBox, Expanded, ListView, SingleChildScrollView |
+| 12 | `admin/manage_products.dart` | Center, Padding, SizedBox, Expanded, ListView, Wrap |
+| 13 | `admin/reports_page.dart` | Padding, SizedBox, Expanded, Table, SingleChildScrollView |
+| 14 | `admin/stock_management.dart` | Center, Align, Padding, SizedBox, Expanded, ListView |
+| 15 | `components/admin/loading_ring.dart` | Align, SizedBox |
+| 16 | `components/admin/low_stock_row.dart` | SizedBox, Expanded |
+| 17 | `components/admin/order_detail_sheet.dart` | Center, Padding, SizedBox, ListView, Table |
+| 18 | `components/admin/product_card.dart` | SizedBox, Expanded |
+| 19 | `components/admin/product_form.dart` | SizedBox, Expanded |
+| 20 | `components/admin/recent_order_row.dart` | SizedBox, Expanded |
+| 21 | `components/admin/section_box.dart` | SizedBox, Expanded |
+| 22 | `components/admin/stat_card.dart` | SizedBox, Expanded |
+| 23 | `components/admin/touch_slider.dart` | SizedBox, Stack, Positioned, LayoutBuilder |
 | 24 | `components/brand_form.dart` | SizedBox, Expanded, SingleChildScrollView |
 | 25 | `components/category_form.dart` | SizedBox, Expanded, SingleChildScrollView |
 | 26 | `components/product_form.dart` | SizedBox, SingleChildScrollView |
@@ -256,8 +255,10 @@ Widget types = alag alag widget. Total uses = wo widget kitni baar code me likha
 ## 3. Syllabus widgets not used anywhere
 
 - Card
+- CheckboxListTile
 - RadioListTile
 - Radio
+- Slider
 - SimpleDialog
 - AspectRatio
 - FittedBox

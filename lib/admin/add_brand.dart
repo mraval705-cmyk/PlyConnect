@@ -16,3 +16,4 @@ class AddBrandPage extends StatelessWidget {
     return BrandForm(items: items);
   }
 }
+
