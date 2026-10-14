@@ -7,18 +7,10 @@ class EditBrandPage extends StatelessWidget {
   final List<Map<String, dynamic>>? items;
   final int index;
 
-  const EditBrandPage({
-    super.key,
-    this.items,
-    this.index = 0,
-  });
+  const EditBrandPage({super.key, this.items, this.index = 0});
 
   @override
   Widget build(BuildContext context) {
-    return BrandForm(
-      isEditing: true,
-      items: items,
-      editIndex: index,
-    );
+    return BrandForm(isEditing: true, items: items, editIndex: index);
   }
 }

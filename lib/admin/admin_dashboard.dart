@@ -7,38 +7,62 @@ import 'manage_categories.dart';
 import 'manage_customers.dart';
 import 'manage_orders.dart';
 import 'manage_products.dart';
+import 'reports_page.dart';
 import 'stock_management.dart';
 
-/// The first screen the admin sees after logging in.
-///
-/// It only holds the menu, so every part of the shop is one tap away.
+// The first screen the admin sees after logging in.
+//
+// It holds the admin menu, so every part of the shop is one tap away.
 class AdminDashboardPage extends StatelessWidget {
   const AdminDashboardPage({super.key});
 
   void showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void openPage(BuildContext context, Widget page) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => page),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 
-  /// Sends the admin back to the Welcome screen and clears the pages that
-  /// were opened before it, so the back button does not return here.
+  // Prompts the admin to confirm logout, then redirects to the Welcome screen.
   void logout(BuildContext context) {
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => const WelcomePage()),
-      (route) => false,
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Logout'),
+          content: const Text(
+            'Are you sure you want to log out of the admin panel?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) => const WelcomePage()),
+                  (route) => false,
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ColorResources.primary,
+                foregroundColor: ColorResources.white,
+              ),
+              child: const Text('Logout'),
+            ),
+          ],
+        );
+      },
     );
   }
 
-  /// One row of the menu, with a coloured box on the left.
+  // One row of the menu, with a coloured box on the left.
   Widget menuCard(
     BuildContext context,
     String title,
@@ -53,10 +77,7 @@ class AdminDashboardPage extends StatelessWidget {
         border: Border.all(color: ColorResources.border),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 4,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         leading: Container(
           width: 42,
           height: 42,
@@ -102,13 +123,6 @@ class AdminDashboardPage extends StatelessWidget {
         foregroundColor: ColorResources.primary,
         actions: [
           IconButton(
-            tooltip: 'Notifications',
-            icon: const Icon(Icons.notifications_none),
-            onPressed: () {
-              showMessage(context, 'No new notifications.');
-            },
-          ),
-          IconButton(
             tooltip: 'Admin Profile',
             icon: const Icon(Icons.account_circle_outlined),
             onPressed: () => openPage(context, const AdminProfilePage()),
@@ -120,6 +134,21 @@ class AdminDashboardPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            const SizedBox(height: 4),
+            const Text(
+              'Welcome, Admin',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: ColorResources.heading,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Manage your plywood store operations',
+              style: TextStyle(fontSize: 14, color: ColorResources.text),
+            ),
+            const SizedBox(height: 16),
             menuCard(
               context,
               'Manage Products',
@@ -158,10 +187,11 @@ class AdminDashboardPage extends StatelessWidget {
             ),
             menuCard(
               context,
-              'Logout',
-              Icons.logout,
-              null,
+              'Sales Reports',
+              Icons.bar_chart_outlined,
+              const ReportsPage(),
             ),
+            menuCard(context, 'Logout', Icons.logout, null),
           ],
         ),
       ),

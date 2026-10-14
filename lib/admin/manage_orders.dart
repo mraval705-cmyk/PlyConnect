@@ -17,13 +17,14 @@ class _ManageOrdersPageState extends State<ManageOrdersPage> {
   final statuses = ['All', 'Pending', 'Confirmed', 'Processing', 'Delivered'];
 
   // A working copy, so changing a status keeps the change for this session.
-  final List<Map<String, dynamic>> orders =
-      List<Map<String, dynamic>>.from(SampleData.orders);
+  final List<Map<String, dynamic>> orders = List<Map<String, dynamic>>.from(
+    SampleData.orders,
+  );
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Color statusColor(String status) {
@@ -61,10 +62,7 @@ class _ManageOrdersPageState extends State<ManageOrdersPage> {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 10,
-                color: ColorResources.text,
-              ),
+              style: const TextStyle(fontSize: 10, color: ColorResources.text),
             ),
             const SizedBox(height: 8),
             Text(
@@ -129,8 +127,10 @@ class _ManageOrdersPageState extends State<ManageOrdersPage> {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: ColorResources.background,
                   borderRadius: BorderRadius.circular(20),
@@ -219,8 +219,7 @@ class _ManageOrdersPageState extends State<ManageOrdersPage> {
 
       final matchesSearch =
           orderId.contains(search) || customer.contains(search);
-      final matchesStatus =
-          selectedStatus == 'All' || status == selectedStatus;
+      final matchesStatus = selectedStatus == 'All' || status == selectedStatus;
 
       return matchesSearch && matchesStatus;
     }).toList();

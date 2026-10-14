@@ -5,10 +5,7 @@ import '../../resources/color_resources.dart';
 class OrderDetailSheet extends StatelessWidget {
   final Map<String, dynamic> order;
 
-  const OrderDetailSheet({
-    super.key,
-    required this.order,
-  });
+  const OrderDetailSheet({super.key, required this.order});
 
   /// Opens the sheet from any screen.
   static void show(BuildContext context, Map<String, dynamic> order) {
@@ -30,10 +27,7 @@ class OrderDetailSheet extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           child: Text(
             title,
-            style: const TextStyle(
-              fontSize: 12,
-              color: ColorResources.text,
-            ),
+            style: const TextStyle(fontSize: 12, color: ColorResources.text),
           ),
         ),
         Padding(

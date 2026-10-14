@@ -6,10 +6,7 @@ import '../../resources/color_resources.dart';
 class RecentOrderRow extends StatelessWidget {
   final OrderModel order;
 
-  const RecentOrderRow({
-    super.key,
-    required this.order,
-  });
+  const RecentOrderRow({super.key, required this.order});
 
   /// The colour that matches the status.
   static Color statusColor(String status) {

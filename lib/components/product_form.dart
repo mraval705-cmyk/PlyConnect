@@ -34,13 +34,7 @@ class _ProductFormState extends State<ProductForm> {
   String? thickness;
   String? sheetSize;
 
-  final brands = [
-    'CenturyPly',
-    'Greenply',
-    'Kitply',
-    'Austin',
-    'Action Tesa',
-  ];
+  final brands = ['CenturyPly', 'Greenply', 'Kitply', 'Austin', 'Action Tesa'];
 
   final categories = [
     'MR Grade',
@@ -49,43 +43,67 @@ class _ProductFormState extends State<ProductForm> {
     'Commercial Plywood',
   ];
 
-  final thicknesses = [
-    '6 mm',
-    '12 mm',
-    '16 mm',
-    '18 mm',
-    '19 mm',
-  ];
+  final thicknesses = ['6 mm', '12 mm', '16 mm', '18 mm', '19 mm'];
 
-  final sheetSizes = [
-    '8 × 4 ft',
-    '7 × 4 ft',
-    '6 × 4 ft',
-  ];
+  final sheetSizes = ['8 × 4 ft', '7 × 4 ft', '6 × 4 ft'];
 
   @override
   void initState() {
     super.initState();
 
     if (widget.isEditing) {
-      nameController.text = 'BWP Marine Plywood';
-      priceController.text = '4640.00';
-      descriptionController.text =
-          'Premium boiling water proof marine grade plywood. '
-          'Termite and borer resistant with superior strength '
-          'for high-moisture areas.';
+      if (widget.items != null &&
+          widget.editIndex >= 0 &&
+          widget.editIndex < widget.items!.length) {
+        final item = widget.items![widget.editIndex];
+        nameController.text = '${item['name'] ?? ''}';
+        priceController.text = '${item['price'] ?? ''}';
+        descriptionController.text = '${item['description'] ?? ''}';
 
-      brand = 'CenturyPly';
-      category = 'BWP Grade';
-      thickness = '19 mm';
-      sheetSize = '8 × 4 ft';
+        final itemBrand = '${item['brand'] ?? ''}';
+        brand = brands.firstWhere(
+          (b) => b.toLowerCase() == itemBrand.toLowerCase(),
+          orElse: () => brands.first,
+        );
+
+        final itemCategory = '${item['category'] ?? ''}';
+        category = categories.firstWhere(
+          (c) => c.toLowerCase() == itemCategory.toLowerCase(),
+          orElse: () => categories.first,
+        );
+
+        final itemThickness = '${item['thickness'] ?? ''}';
+        thickness = thicknesses.firstWhere(
+          (t) =>
+              t.replaceAll(' ', '').toLowerCase() ==
+              itemThickness.replaceAll(' ', '').toLowerCase(),
+          orElse: () => thicknesses.first,
+        );
+
+        sheetSize = '${item['sheetSize'] ?? '8 × 4 ft'}';
+        if (!sheetSizes.contains(sheetSize)) {
+          sheetSize = sheetSizes.first;
+        }
+      } else {
+        nameController.text = 'BWP Marine Plywood';
+        priceController.text = '4640.00';
+        descriptionController.text =
+            'Premium boiling water proof marine grade plywood. '
+            'Termite and borer resistant with superior strength '
+            'for high-moisture areas.';
+
+        brand = 'CenturyPly';
+        category = 'BWP Grade';
+        thickness = '19 mm';
+        sheetSize = '8 × 4 ft';
+      }
     }
   }
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   InputDecoration fieldDesign(String label) {
@@ -93,9 +111,7 @@ class _ProductFormState extends State<ProductForm> {
       labelText: label,
       filled: true,
       fillColor: ColorResources.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(color: ColorResources.border),
@@ -119,10 +135,7 @@ class _ProductFormState extends State<ProductForm> {
       decoration: fieldDesign(label),
       dropdownColor: ColorResources.white,
       items: options.map((option) {
-        return DropdownMenuItem<String>(
-          value: option,
-          child: Text(option),
-        );
+        return DropdownMenuItem<String>(value: option, child: Text(option));
       }).toList(),
       onChanged: onChanged,
       validator: (value) {
@@ -136,7 +149,6 @@ class _ProductFormState extends State<ProductForm> {
 
   bool isLoading = false;
 
-  // Writes the product into the "products" collection in Firestore.
   // The product is added to, or changed inside, the list that the
   // Manage Products screen passed in. Nothing is sent to a server.
   Future<void> saveProduct() async {
@@ -149,8 +161,24 @@ class _ProductFormState extends State<ProductForm> {
     });
 
     try {
+      final existingImage =
+          (widget.isEditing &&
+              widget.items != null &&
+              widget.editIndex >= 0 &&
+              widget.editIndex < widget.items!.length)
+          ? '${widget.items![widget.editIndex]['image'] ?? 'assets/images/club_prime.png'}'
+          : 'assets/images/club_prime.png';
+
+      final existingId =
+          (widget.isEditing &&
+              widget.items != null &&
+              widget.editIndex >= 0 &&
+              widget.editIndex < widget.items!.length)
+          ? '${widget.items![widget.editIndex]['id']}'
+          : 'NEW${DateTime.now().millisecondsSinceEpoch}';
+
       final product = <String, dynamic>{
-        'id': 'NEW' + DateTime.now().millisecondsSinceEpoch.toString(),
+        'id': existingId,
         'name': nameController.text.trim(),
         'brand': brand ?? '',
         'category': category ?? '',
@@ -158,7 +186,7 @@ class _ProductFormState extends State<ProductForm> {
         'sheetSize': sheetSize ?? '',
         'price': double.tryParse(priceController.text.trim()) ?? 0,
         'description': descriptionController.text.trim(),
-        'image': 'assets/images/club_prime.png',
+        'image': existingImage,
       };
 
       if (widget.items != null) {
@@ -208,9 +236,7 @@ class _ProductFormState extends State<ProductForm> {
     return Scaffold(
       backgroundColor: ColorResources.background,
       appBar: AppBar(
-        title: Text(
-          widget.isEditing ? 'Edit Product' : 'Add Product',
-        ),
+        title: Text(widget.isEditing ? 'Edit Product' : 'Add Product'),
         backgroundColor: ColorResources.background,
         foregroundColor: ColorResources.primary,
       ),
@@ -224,10 +250,7 @@ class _ProductFormState extends State<ProductForm> {
               children: [
                 Text(
                   widget.isEditing ? 'PRODUCT MEDIA' : 'PRODUCT IMAGE',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: ColorResources.text,
-                  ),
+                  style: TextStyle(fontSize: 12, color: ColorResources.text),
                 ),
 
                 SizedBox(height: 12),
@@ -245,7 +268,11 @@ class _ProductFormState extends State<ProductForm> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: Image.asset(
-                            'assets/images/club_prime.png',
+                            (widget.items != null &&
+                                    widget.editIndex >= 0 &&
+                                    widget.editIndex < widget.items!.length)
+                                ? '${widget.items![widget.editIndex]['image'] ?? 'assets/images/club_prime.png'}'
+                                : 'assets/images/club_prime.png',
                             width: 120,
                             height: 100,
                             fit: BoxFit.cover,
@@ -299,63 +326,41 @@ class _ProductFormState extends State<ProductForm> {
 
                 SizedBox(height: 20),
 
-                dropdown(
-                  'Brand',
-                  brand,
-                  brands,
-                  (value) {
-                    setState(() {
-                      brand = value;
-                    });
-                  },
-                ),
+                dropdown('Brand', brand, brands, (value) {
+                  setState(() {
+                    brand = value;
+                  });
+                }),
 
                 SizedBox(height: 20),
 
-                dropdown(
-                  'Category',
-                  category,
-                  categories,
-                  (value) {
-                    setState(() {
-                      category = value;
-                    });
-                  },
-                ),
+                dropdown('Category', category, categories, (value) {
+                  setState(() {
+                    category = value;
+                  });
+                }),
 
                 SizedBox(height: 20),
 
-                dropdown(
-                  'Thickness',
-                  thickness,
-                  thicknesses,
-                  (value) {
-                    setState(() {
-                      thickness = value;
-                    });
-                  },
-                ),
+                dropdown('Thickness', thickness, thicknesses, (value) {
+                  setState(() {
+                    thickness = value;
+                  });
+                }),
 
                 SizedBox(height: 20),
 
-                dropdown(
-                  'Sheet Size',
-                  sheetSize,
-                  sheetSizes,
-                  (value) {
-                    setState(() {
-                      sheetSize = value;
-                    });
-                  },
-                ),
+                dropdown('Sheet Size', sheetSize, sheetSizes, (value) {
+                  setState(() {
+                    sheetSize = value;
+                  });
+                }),
 
                 SizedBox(height: 20),
 
                 TextFormField(
                   controller: priceController,
-                  keyboardType: TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
+                  keyboardType: TextInputType.numberWithOptions(decimal: true),
                   decoration: fieldDesign(
                     'Price per Sheet',
                   ).copyWith(prefixText: '₹ '),
@@ -407,9 +412,7 @@ class _ProductFormState extends State<ProductForm> {
                           ),
                         )
                       : Text(
-                          widget.isEditing
-                              ? 'Update Product'
-                              : 'Save Product',
+                          widget.isEditing ? 'Update Product' : 'Save Product',
                         ),
                 ),
 
@@ -417,9 +420,7 @@ class _ProductFormState extends State<ProductForm> {
 
                 OutlinedButton(
                   onPressed: () {
-                    showMessage(
-                      'Cancel navigation will be connected later.',
-                    );
+                    showMessage('Cancel navigation will be connected later.');
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ColorResources.primary,

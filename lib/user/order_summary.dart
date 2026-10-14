@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../components/guest_page.dart';
 import '../resources/color_resources.dart';
-import '../resources/sample_data.dart';
 import 'payment.dart';
 
 class OrderSummaryPage extends StatefulWidget {
@@ -15,7 +14,8 @@ class _OrderSummaryPageState extends State<OrderSummaryPage> {
   final _formKey = GlobalKey<FormState>();
 
   final addressController = TextEditingController(
-    text: '123, 4th Floor, Hemkunt Tower, Nehru Place,\n'
+    text:
+        '123, 4th Floor, Hemkunt Tower, Nehru Place,\n'
         'New Delhi - 110019',
   );
 
@@ -28,9 +28,9 @@ class _OrderSummaryPageState extends State<OrderSummaryPage> {
   final int sheetArea = 32;
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget card(Widget child) {
@@ -223,7 +223,9 @@ class _OrderSummaryPageState extends State<OrderSummaryPage> {
                           },
                           child: Text(
                             editAddress ? 'Save' : 'Edit Address',
-                            style: const TextStyle(color: ColorResources.primary),
+                            style: const TextStyle(
+                              color: ColorResources.primary,
+                            ),
                           ),
                         ),
                       ],
@@ -331,9 +333,7 @@ class _OrderSummaryPageState extends State<OrderSummaryPage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => PaymentPage(
-                        quantity: quantity,
-                      ),
+                      builder: (context) => PaymentPage(quantity: quantity),
                     ),
                   );
                 },

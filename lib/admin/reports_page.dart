@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../components/admin/animated_number.dart';
 import '../models/order_model.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
@@ -127,9 +126,8 @@ class _ReportsPageState extends State<ReportsPage> {
             ),
           ),
           const SizedBox(height: 10),
-          AnimatedNumber(
-            value: revenue,
-            prefix: '₹',
+          Text(
+            '₹${revenue.toStringAsFixed(0)}',
             style: const TextStyle(
               fontSize: 36,
               fontWeight: FontWeight.bold,
@@ -165,8 +163,8 @@ class _ReportsPageState extends State<ReportsPage> {
             ),
           ),
           const SizedBox(height: 8),
-          AnimatedNumber(
-            value: count.toDouble(),
+          Text(
+            '$count',
             style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -225,8 +223,7 @@ class _ReportsPageState extends State<ReportsPage> {
 
   /// The date range picker row, using two showDatePicker calls.
   Widget buildDateRow() {
-    String show(DateTime date) =>
-        '${date.day}/${date.month}/${date.year}';
+    String show(DateTime date) => '${date.day}/${date.month}/${date.year}';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -242,7 +239,7 @@ class _ReportsPageState extends State<ReportsPage> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: allDates,
-            activeColor: ColorResources.primary,
+            activeThumbColor: ColorResources.primary,
             title: const Text(
               'All dates',
               style: TextStyle(
@@ -256,7 +253,7 @@ class _ReportsPageState extends State<ReportsPage> {
             ),
             onChanged: (value) {
               setState(() {
-                allDates = value ?? true;
+                allDates = value;
               });
             },
           ),
@@ -345,9 +342,7 @@ class _ReportsPageState extends State<ReportsPage> {
             },
             children: [
               TableRow(
-                decoration: BoxDecoration(
-                  color: ColorResources.background,
-                ),
+                decoration: BoxDecoration(color: ColorResources.background),
                 children: [
                   Text(
                     groupBy,
@@ -358,18 +353,12 @@ class _ReportsPageState extends State<ReportsPage> {
                   ),
                   Text(
                     'Orders',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                   Text(
                     'Money',
                     textAlign: TextAlign.right,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -434,8 +423,9 @@ class _ReportsPageState extends State<ReportsPage> {
     final revenue = totalRevenue(orderList);
 
     // where - how many are still not delivered.
-    final open =
-        orderList.where((order) => order['status'] != 'Delivered').length;
+    final open = orderList
+        .where((order) => order['status'] != 'Delivered')
+        .length;
 
     // where - orders above a certain value.
     final big = orderList.where((order) {
@@ -451,9 +441,9 @@ class _ReportsPageState extends State<ReportsPage> {
     final deliveredMoney = orderList
         .where((order) => order['status'] == 'Delivered')
         .fold<double>(0, (sum, order) {
-      final value = order['total'];
-      return sum + (value is num ? value.toDouble() : 0);
-    });
+          final value = order['total'];
+          return sum + (value is num ? value.toDouble() : 0);
+        });
 
     final deliveredShare = revenue == 0 ? 0.0 : deliveredMoney / revenue * 100;
 
@@ -509,9 +499,22 @@ class _ReportsPageState extends State<ReportsPage> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  AnimatedBar(
-                    percent: deliveredShare / 100,
-                    color: ColorResources.success,
+                  Container(
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: ColorResources.background,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: (deliveredShare / 100).clamp(0.0, 1.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: ColorResources.success,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Text(

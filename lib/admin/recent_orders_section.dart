@@ -7,10 +7,7 @@ import '../resources/color_resources.dart';
 class RecentOrdersSection extends StatelessWidget {
   final List<Map<String, dynamic>> orderList;
 
-  const RecentOrdersSection({
-    super.key,
-    required this.orderList,
-  });
+  const RecentOrdersSection({super.key, required this.orderList});
 
   @override
   Widget build(BuildContext context) {

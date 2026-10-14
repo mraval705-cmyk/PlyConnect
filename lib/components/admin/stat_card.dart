@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../resources/color_resources.dart';
-import 'animated_number.dart';
 
 /// A small box that shows one number, for example "42 orders".
 /// It is used several times on the dashboard, so it is written once and
@@ -58,11 +57,8 @@ class StatCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
 
-          // The number counts up instead of appearing at once. This is the
-          // animation idea from Unit 5.
-          AnimatedNumber(
-            value: double.tryParse(value) ?? 0,
-            prefix: prefix,
+          Text(
+            '$prefix$value',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,

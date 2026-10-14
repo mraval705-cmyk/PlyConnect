@@ -11,15 +11,15 @@ class AdminLoginPage extends StatefulWidget {
 
 class _AdminLoginPageState extends State<AdminLoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final emailController = TextEditingController();
+  final usernameController = TextEditingController();
   final passwordController = TextEditingController();
 
   bool hidePassword = true;
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   InputDecoration fieldDesign(String hint) {
@@ -27,9 +27,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
       hintText: hint,
       filled: true,
       fillColor: ColorResources.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(color: ColorResources.border),
@@ -43,7 +41,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
 
   bool isLoading = false;
 
-// Checks the form and opens the dashboard.
+  // Checks the form and opens the dashboard.
 
   /// The form is checked, then the dashboard simply opens.
   void login() {
@@ -53,16 +51,14 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
 
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(
-        builder: (context) => const AdminDashboardPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const AdminDashboardPage()),
       (route) => false,
     );
   }
 
   @override
   void dispose() {
-    emailController.dispose();
+    usernameController.dispose();
     passwordController.dispose();
     super.dispose();
   }
@@ -110,37 +106,25 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
 
                 SizedBox(height: 32),
 
-                Text(
-                  'Email',
-                  style: TextStyle(color: ColorResources.text),
-                ),
+                Text('Username', style: TextStyle(color: ColorResources.text)),
 
                 SizedBox(height: 8),
 
                 TextFormField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: fieldDesign('Enter your email'),
+                  controller: usernameController,
+                  keyboardType: TextInputType.text,
+                  decoration: fieldDesign('Enter your username'),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your email';
+                      return 'Please enter your username';
                     }
-
-                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(value.trim())) {
-                      return 'Please enter a valid email';
-                    }
-
                     return null;
                   },
                 ),
 
                 SizedBox(height: 24),
 
-                Text(
-                  'Password',
-                  style: TextStyle(color: ColorResources.text),
-                ),
+                Text('Password', style: TextStyle(color: ColorResources.text)),
 
                 SizedBox(height: 8),
 
@@ -151,9 +135,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                   enableSuggestions: false,
                   decoration: fieldDesign('Enter your password').copyWith(
                     suffixIcon: IconButton(
-                      tooltip: hidePassword
-                          ? 'Show password'
-                          : 'Hide password',
+                      tooltip: hidePassword ? 'Show password' : 'Hide password',
                       icon: Icon(
                         hidePassword
                             ? Icons.visibility_outlined
@@ -196,10 +178,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                             strokeWidth: 2,
                           ),
                         )
-                      : Text(
-                          'Login',
-                          style: TextStyle(fontSize: 20),
-                        ),
+                      : Text('Login', style: TextStyle(fontSize: 20)),
                 ),
 
                 SizedBox(height: 12),
@@ -208,9 +187,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () {
-                      showMessage(
-                        'Password change will be connected later.',
-                      );
+                      showMessage('Password change will be connected later.');
                     },
                     child: Text(
                       'Change Password',

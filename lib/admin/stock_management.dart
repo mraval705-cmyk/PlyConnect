@@ -18,13 +18,14 @@ class _StockManagementPageState extends State<StockManagementPage> {
 
   // A working copy of the sample list, so the count can be changed while the
   // app is running.
-  final List<Map<String, dynamic>> items =
-      List<Map<String, dynamic>>.from(SampleData.stock);
+  final List<Map<String, dynamic>> items = List<Map<String, dynamic>>.from(
+    SampleData.stock,
+  );
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Color statusColor(String status) {
@@ -62,8 +63,7 @@ class _StockManagementPageState extends State<StockManagementPage> {
               TextField(
                 controller: controller,
                 keyboardType: TextInputType.number,
-                decoration:
-                    const InputDecoration(labelText: 'Sheets in stock'),
+                decoration: const InputDecoration(labelText: 'Sheets in stock'),
               ),
             ],
           ),
@@ -296,10 +296,7 @@ class _StockManagementPageState extends State<StockManagementPage> {
               childrenPadding: EdgeInsets.zero,
               title: const Text(
                 'More details',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: ColorResources.primary,
-                ),
+                style: TextStyle(fontSize: 12, color: ColorResources.primary),
               ),
               children: [buildDetails(item)],
             ),

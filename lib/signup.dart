@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'login.dart';
 import 'resources/color_resources.dart';
 
 class SignupPage extends StatefulWidget {
@@ -24,18 +23,9 @@ class _SignupPageState extends State<SignupPage> {
       hintText: hint,
       filled: true,
       fillColor: ColorResources.white,
-      prefixIcon: Icon(
-        icon,
-        color: ColorResources.primary,
-        size: 20,
-      ),
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 18,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      prefixIcon: Icon(icon, color: ColorResources.primary, size: 20),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(color: ColorResources.border),
@@ -49,7 +39,7 @@ class _SignupPageState extends State<SignupPage> {
 
   bool isLoading = false;
 
-// Checks the form and asks the user to log in.
+  // Checks the form and asks the user to log in.
   /// The form is checked, then the login screen is shown again.
   void createAccount() {
     if (!_formKey.currentState!.validate()) {
@@ -62,7 +52,6 @@ class _SignupPageState extends State<SignupPage> {
       ),
     );
   }
-
 
   @override
   void dispose() {
@@ -132,10 +121,7 @@ class _SignupPageState extends State<SignupPage> {
 
                 SizedBox(height: 32),
 
-                Text(
-                  'Full Name',
-                  style: TextStyle(color: ColorResources.text),
-                ),
+                Text('Full Name', style: TextStyle(color: ColorResources.text)),
                 SizedBox(height: 8),
 
                 TextFormField(
@@ -173,8 +159,7 @@ class _SignupPageState extends State<SignupPage> {
                       return 'Please enter your mobile number';
                     }
 
-                    if (!RegExp(r'^[0-9]{10}$')
-                        .hasMatch(text.trim())) {
+                    if (!RegExp(r'^[0-9]{10}$').hasMatch(text.trim())) {
                       return 'Enter a valid 10-digit mobile number';
                     }
 
@@ -202,8 +187,9 @@ class _SignupPageState extends State<SignupPage> {
                       return 'Please enter your email';
                     }
 
-                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(text.trim())) {
+                    if (!RegExp(
+                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                    ).hasMatch(text.trim())) {
                       return 'Please enter a valid email';
                     }
 
@@ -213,10 +199,7 @@ class _SignupPageState extends State<SignupPage> {
 
                 SizedBox(height: 20),
 
-                Text(
-                  'Password',
-                  style: TextStyle(color: ColorResources.text),
-                ),
+                Text('Password', style: TextStyle(color: ColorResources.text)),
                 SizedBox(height: 8),
 
                 TextFormField(

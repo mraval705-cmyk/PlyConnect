@@ -19,13 +19,14 @@ class _ManageProductsPageState extends State<ManageProductsPage> {
 
   // A working copy of the sample list, so removing a product keeps the
   // change for the rest of the session.
-  final List<Map<String, dynamic>> products =
-      List<Map<String, dynamic>>.from(SampleData.products);
+  final List<Map<String, dynamic>> products = List<Map<String, dynamic>>.from(
+    SampleData.products,
+  );
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Opens a yes or no question before anything is deleted.
@@ -88,7 +89,8 @@ class _ManageProductsPageState extends State<ManageProductsPage> {
 
   /// Ticks every product, or unticks them all when all are already ticked.
   void toggleAll(List<Map<String, dynamic>> visible) {
-    final allTicked = visible.isNotEmpty &&
+    final allTicked =
+        visible.isNotEmpty &&
         visible.every((item) => selected.contains(item['id']));
 
     setState(() {

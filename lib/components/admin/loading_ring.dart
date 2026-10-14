@@ -8,10 +8,7 @@ import '../../resources/color_resources.dart';
 class LoadingRing extends StatefulWidget {
   final double size;
 
-  const LoadingRing({
-    super.key,
-    this.size = 30,
-  });
+  const LoadingRing({super.key, this.size = 30});
 
   @override
   State<LoadingRing> createState() => _LoadingRingState();
@@ -54,10 +51,7 @@ class _LoadingRingState extends State<LoadingRing>
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(
-              color: ColorResources.border,
-              width: 3,
-            ),
+            border: Border.all(color: ColorResources.border, width: 3),
           ),
           child: const Align(
             alignment: Alignment.topCenter,

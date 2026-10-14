@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
+import '../resources/sample_data.dart';
 
 class EditAdminProfilePage extends StatefulWidget {
   const EditAdminProfilePage({super.key});
@@ -11,22 +12,28 @@ class EditAdminProfilePage extends StatefulWidget {
 class _EditAdminProfilePageState extends State<EditAdminProfilePage> {
   final _formKey = GlobalKey<FormState>();
 
-  final nameController = TextEditingController(
-    text: 'Rajesh Kumar',
-  );
+  late final TextEditingController nameController;
+  late final TextEditingController emailController;
+  late final TextEditingController mobileController;
 
-  final emailController = TextEditingController(
-    text: 'admin@plyconnect.com',
-  );
-
-  final mobileController = TextEditingController(
-    text: '9876543210',
-  );
+  @override
+  void initState() {
+    super.initState();
+    nameController = TextEditingController(
+      text: '${SampleData.adminUser['name'] ?? 'Rajesh Kumar'}',
+    );
+    emailController = TextEditingController(
+      text: '${SampleData.adminUser['email'] ?? 'admin@plyconnect.com'}',
+    );
+    mobileController = TextEditingController(
+      text: '${SampleData.adminUser['mobile'] ?? '9876543210'}',
+    );
+  }
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   InputDecoration fieldDesign(String label, IconData icon) {
@@ -35,9 +42,7 @@ class _EditAdminProfilePageState extends State<EditAdminProfilePage> {
       suffixIcon: Icon(icon, color: ColorResources.primary),
       filled: true,
       fillColor: ColorResources.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(color: ColorResources.border),
@@ -51,9 +56,17 @@ class _EditAdminProfilePageState extends State<EditAdminProfilePage> {
 
   void saveProfile() {
     if (_formKey.currentState!.validate()) {
-      showMessage(
-        'Details valid. Profile saving is not connected yet.',
+      SampleData.updateAdminProfile(
+        name: nameController.text.trim(),
+        email: emailController.text.trim(),
+        mobile: mobileController.text.trim(),
       );
+      showMessage('Admin profile updated successfully.');
+      Future.delayed(const Duration(milliseconds: 400), () {
+        if (mounted) {
+          Navigator.pop(context, true);
+        }
+      });
     }
   }
 
@@ -128,10 +141,7 @@ class _EditAdminProfilePageState extends State<EditAdminProfilePage> {
                 Text(
                   'Edit shop owner information',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: ColorResources.text,
-                  ),
+                  style: TextStyle(fontSize: 16, color: ColorResources.text),
                 ),
 
                 SizedBox(height: 32),
@@ -139,10 +149,7 @@ class _EditAdminProfilePageState extends State<EditAdminProfilePage> {
                 TextFormField(
                   controller: nameController,
                   textCapitalization: TextCapitalization.words,
-                  decoration: fieldDesign(
-                    'Full Name',
-                    Icons.person_outline,
-                  ),
+                  decoration: fieldDesign('Full Name', Icons.person_outline),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please enter your name';
@@ -156,17 +163,15 @@ class _EditAdminProfilePageState extends State<EditAdminProfilePage> {
                 TextFormField(
                   controller: emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: fieldDesign(
-                    'Email Address',
-                    Icons.mail_outline,
-                  ),
+                  decoration: fieldDesign('Email Address', Icons.mail_outline),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please enter your email';
                     }
 
-                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(value.trim())) {
+                    if (!RegExp(
+                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                    ).hasMatch(value.trim())) {
                       return 'Please enter a valid email';
                     }
 
@@ -188,8 +193,7 @@ class _EditAdminProfilePageState extends State<EditAdminProfilePage> {
                       return 'Please enter your mobile number';
                     }
 
-                    if (!RegExp(r'^[0-9]{10}$')
-                        .hasMatch(value.trim())) {
+                    if (!RegExp(r'^[0-9]{10}$').hasMatch(value.trim())) {
                       return 'Enter a 10-digit mobile number';
                     }
 

@@ -33,17 +33,25 @@ class _BrandFormState extends State<BrandForm> {
     super.initState();
 
     if (widget.isEditing) {
-      nameController.text = 'Greenply';
-      descriptionController.text =
-          'Premium quality plywood and veneers with '
-          'eco-friendly certifications.';
+      if (widget.items != null &&
+          widget.editIndex >= 0 &&
+          widget.editIndex < widget.items!.length) {
+        final item = widget.items![widget.editIndex];
+        nameController.text = '${item['name'] ?? ''}';
+        descriptionController.text = '${item['description'] ?? ''}';
+      } else {
+        nameController.text = 'Greenply';
+        descriptionController.text =
+            'Premium quality plywood and veneers with '
+            'eco-friendly certifications.';
+      }
     }
   }
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   InputDecoration fieldDesign(String hint) {
@@ -51,9 +59,7 @@ class _BrandFormState extends State<BrandForm> {
       hintText: hint,
       filled: true,
       fillColor: ColorResources.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(color: ColorResources.border),
@@ -67,7 +73,6 @@ class _BrandFormState extends State<BrandForm> {
 
   bool isLoading = false;
 
-  // Writes the brand into the "brands" collection in Firestore.
   // The brand is added to, or changed inside, the list that the
   // Manage Brands screen passed in. Nothing is sent to a server.
   Future<void> saveBrand() async {
@@ -80,11 +85,27 @@ class _BrandFormState extends State<BrandForm> {
     });
 
     try {
+      final existingImage =
+          (widget.isEditing &&
+              widget.items != null &&
+              widget.editIndex >= 0 &&
+              widget.editIndex < widget.items!.length)
+          ? '${widget.items![widget.editIndex]['image'] ?? 'assets/images/green_gold.png'}'
+          : 'assets/images/green_gold.png';
+
+      final existingId =
+          (widget.isEditing &&
+              widget.items != null &&
+              widget.editIndex >= 0 &&
+              widget.editIndex < widget.items!.length)
+          ? '${widget.items![widget.editIndex]['id']}'
+          : 'NEW${DateTime.now().millisecondsSinceEpoch}';
+
       final brand = <String, dynamic>{
-        'id': 'NEW' + DateTime.now().millisecondsSinceEpoch.toString(),
+        'id': existingId,
         'name': nameController.text.trim(),
         'description': descriptionController.text.trim(),
-        'image': 'assets/images/green_gold.png',
+        'image': existingImage,
       };
 
       if (widget.items != null) {
@@ -133,9 +154,7 @@ class _BrandFormState extends State<BrandForm> {
     return Scaffold(
       backgroundColor: ColorResources.background,
       appBar: AppBar(
-        title: Text(
-          widget.isEditing ? 'Edit Brand' : 'Add Brand',
-        ),
+        title: Text(widget.isEditing ? 'Edit Brand' : 'Add Brand'),
         backgroundColor: ColorResources.background,
         foregroundColor: ColorResources.primary,
       ),
@@ -147,27 +166,72 @@ class _BrandFormState extends State<BrandForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Text(
+                  widget.isEditing ? 'BRAND MEDIA' : 'BRAND LOGO',
+                  style: TextStyle(fontSize: 12, color: ColorResources.text),
+                ),
+
                 SizedBox(height: 12),
 
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
-                    widget.isEditing
-                        ? 'assets/images/green_gold.png'
-                        : 'assets/images/home_banner.png',
-                    height: 190,
-                    fit: BoxFit.cover,
+                Container(
+                  padding: EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: ColorResources.white,
+                    border: Border.all(color: ColorResources.border),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      if (widget.isEditing)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.asset(
+                            (widget.items != null &&
+                                    widget.editIndex >= 0 &&
+                                    widget.editIndex < widget.items!.length)
+                                ? '${widget.items![widget.editIndex]['image'] ?? 'assets/images/green_gold.png'}'
+                                : 'assets/images/green_gold.png',
+                            width: 120,
+                            height: 100,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      else
+                        Icon(
+                          Icons.add_a_photo_outlined,
+                          size: 48,
+                          color: ColorResources.lightText,
+                        ),
+
+                      SizedBox(height: 12),
+
+                      Text(
+                        widget.isEditing ? 'Current Logo' : 'Upload Brand Logo',
+                        style: TextStyle(color: ColorResources.text),
+                      ),
+
+                      SizedBox(height: 8),
+
+                      TextButton(
+                        onPressed: () {
+                          showMessage(
+                            'Image selection will be connected later.',
+                          );
+                        },
+                        child: Text(
+                          widget.isEditing ? 'Change Image' : 'Choose File',
+                          style: TextStyle(color: ColorResources.primary),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
 
-                SizedBox(height: 28),
+                SizedBox(height: 24),
 
                 Text(
                   'BRAND NAME',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: ColorResources.text,
-                  ),
+                  style: TextStyle(fontSize: 12, color: ColorResources.text),
                 ),
 
                 SizedBox(height: 8),
@@ -175,9 +239,7 @@ class _BrandFormState extends State<BrandForm> {
                 TextFormField(
                   controller: nameController,
                   textCapitalization: TextCapitalization.words,
-                  decoration: fieldDesign(
-                    'e.g., Greenply',
-                  ),
+                  decoration: fieldDesign('e.g., Greenply'),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please enter brand name';
@@ -190,10 +252,7 @@ class _BrandFormState extends State<BrandForm> {
 
                 Text(
                   'SHORT DESCRIPTION',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: ColorResources.text,
-                  ),
+                  style: TextStyle(fontSize: 12, color: ColorResources.text),
                 ),
 
                 SizedBox(height: 8),
@@ -212,55 +271,6 @@ class _BrandFormState extends State<BrandForm> {
                     return null;
                   },
                 ),
-
-                if (widget.isEditing) ...[
-                  SizedBox(height: 24),
-
-                  Text(
-                    'BRAND LOGO',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: ColorResources.text,
-                    ),
-                  ),
-
-                  SizedBox(height: 8),
-
-                  Container(
-                    padding: EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: ColorResources.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: ColorResources.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.image_outlined,
-                          color: ColorResources.primary,
-                        ),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'brand_logo.png',
-                            style: TextStyle(color: ColorResources.text),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            showMessage(
-                              'Image selection will be connected later.',
-                            );
-                          },
-                          child: Text(
-                            'Change',
-                            style: TextStyle(color: ColorResources.primary),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
 
                 SizedBox(height: 32),
 
@@ -283,9 +293,7 @@ class _BrandFormState extends State<BrandForm> {
                             strokeWidth: 2,
                           ),
                         )
-                      : Text(
-                          widget.isEditing ? 'Update Brand' : 'Save Brand',
-                        ),
+                      : Text(widget.isEditing ? 'Update Brand' : 'Save Brand'),
                 ),
 
                 SizedBox(height: 12),

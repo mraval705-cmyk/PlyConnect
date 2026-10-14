@@ -14,38 +14,34 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
 
-  final emailController = TextEditingController();
+  final loginIdController = TextEditingController();
   final passwordController = TextEditingController();
 
   bool hidePassword = true;
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void openSignup() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => SignupPage(),
-      ),
+      MaterialPageRoute(builder: (context) => SignupPage()),
     );
   }
 
   void openAdminLogin() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => AdminLoginPage(),
-      ),
+      MaterialPageRoute(builder: (context) => AdminLoginPage()),
     );
   }
 
   bool isLoading = false;
 
-// Checks the form and opens the home screen.
+  // Checks the form and opens the home screen.
   /// The form is checked, then the app simply opens the home screen.
   void login() {
     if (!_formKey.currentState!.validate()) {
@@ -54,16 +50,14 @@ class _LoginPageState extends State<LoginPage> {
 
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(
-        builder: (context) => const GuestHomePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const GuestHomePage()),
       (route) => false,
     );
   }
 
   @override
   void dispose() {
-    emailController.dispose();
+    loginIdController.dispose();
     passwordController.dispose();
     super.dispose();
   }
@@ -89,7 +83,7 @@ class _LoginPageState extends State<LoginPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(height: 100),
+                SizedBox(height: 24),
 
                 Text(
                   'Welcome Back',
@@ -98,19 +92,6 @@ class _LoginPageState extends State<LoginPage> {
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: ColorResources.heading,
-                  ),
-                ),
-
-                SizedBox(height: 8),
-
-                Text(
-                  'Login to place orders, save wishlist and '
-                  'manage your account.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: ColorResources.text,
-                    height: 1.5,
                   ),
                 ),
 
@@ -159,55 +140,33 @@ class _LoginPageState extends State<LoginPage> {
                 SizedBox(height: 28),
 
                 Text(
-                  'Email or Mobile Number',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: ColorResources.text,
-                  ),
+                  'Username or Mobile Number',
+                  style: TextStyle(fontSize: 13, color: ColorResources.text),
                 ),
 
                 SizedBox(height: 8),
 
                 TextFormField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
+                  controller: loginIdController,
+                  keyboardType: TextInputType.text,
                   decoration: InputDecoration(
-                    hintText: 'name@example.com',
+                    hintText: 'Enter username or mobile number',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: ColorResources.border,
-                      ),
+                      borderSide: BorderSide(color: ColorResources.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: ColorResources.primary,
-                      ),
+                      borderSide: BorderSide(color: ColorResources.primary),
                     ),
                   ),
                   validator: (text) {
                     if (text == null || text.trim().isEmpty) {
-                      return 'Please enter email or mobile number';
+                      return 'Please enter username or mobile number';
                     }
-
-                    final value = text.trim();
-
-                    final isEmail = RegExp(
-                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                    ).hasMatch(value);
-
-                    final isMobile = RegExp(
-                      r'^[0-9]{10}$',
-                    ).hasMatch(value);
-
-                    if (!isEmail && !isMobile) {
-                      return 'Enter a valid email or 10-digit mobile number';
-                    }
-
                     return null;
                   },
                 ),
@@ -216,10 +175,7 @@ class _LoginPageState extends State<LoginPage> {
 
                 Text(
                   'Password',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: ColorResources.text,
-                  ),
+                  style: TextStyle(fontSize: 13, color: ColorResources.text),
                 ),
 
                 SizedBox(height: 8),
@@ -234,15 +190,11 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: ColorResources.border,
-                      ),
+                      borderSide: BorderSide(color: ColorResources.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: ColorResources.primary,
-                      ),
+                      borderSide: BorderSide(color: ColorResources.primary),
                     ),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -274,9 +226,7 @@ class _LoginPageState extends State<LoginPage> {
                     },
                     child: Text(
                       'Forgot Password?',
-                      style: TextStyle(
-                        color: ColorResources.primary,
-                      ),
+                      style: TextStyle(color: ColorResources.primary),
                     ),
                   ),
                 ),
@@ -303,10 +253,7 @@ class _LoginPageState extends State<LoginPage> {
                               strokeWidth: 2,
                             ),
                           )
-                        : Text(
-                            'Login',
-                            style: TextStyle(fontSize: 20),
-                          ),
+                        : Text('Login', style: TextStyle(fontSize: 20)),
                   ),
                 ),
 
@@ -318,9 +265,7 @@ class _LoginPageState extends State<LoginPage> {
                   children: [
                     Text(
                       "Don't have an account?",
-                      style: TextStyle(
-                        color: ColorResources.text,
-                      ),
+                      style: TextStyle(color: ColorResources.text),
                     ),
                     TextButton(
                       onPressed: openSignup,
@@ -339,9 +284,7 @@ class _LoginPageState extends State<LoginPage> {
                   onPressed: openAdminLogin,
                   child: Text(
                     'Login as Admin →',
-                    style: TextStyle(
-                      color: ColorResources.primary,
-                    ),
+                    style: TextStyle(color: ColorResources.primary),
                   ),
                 ),
 

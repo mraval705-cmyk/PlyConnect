@@ -45,10 +45,7 @@ class _PulsingDotState extends State<PulsingDot>
   Widget build(BuildContext context) {
     // TweenAnimationBuilder is not needed here, CurvedAnimation just bends
     // the movement so it starts and ends slowly.
-    final curve = CurvedAnimation(
-      parent: controller,
-      curve: Curves.easeInOut,
-    );
+    final curve = CurvedAnimation(parent: controller, curve: Curves.easeInOut);
 
     return ScaleTransition(
       scale: Tween<double>(begin: 0.7, end: 1.0).animate(curve),

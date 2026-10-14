@@ -14,10 +14,7 @@ class AdminMenuPage extends StatelessWidget {
   const AdminMenuPage({super.key});
 
   void openPage(BuildContext context, Widget page) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => page),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 
   /// One big tile. The icon sits in a coloured square so the row looks
@@ -83,10 +80,7 @@ class AdminMenuPage extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
-              Icons.chevron_right,
-              color: ColorResources.lightText,
-            ),
+            const Icon(Icons.chevron_right, color: ColorResources.lightText),
           ],
         ),
       ),

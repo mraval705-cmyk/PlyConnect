@@ -7,18 +7,10 @@ class EditProductPage extends StatelessWidget {
   final List<Map<String, dynamic>>? items;
   final int index;
 
-  const EditProductPage({
-    super.key,
-    this.items,
-    this.index = 0,
-  });
+  const EditProductPage({super.key, this.items, this.index = 0});
 
   @override
   Widget build(BuildContext context) {
-    return ProductForm(
-      isEditing: true,
-      items: items,
-      editIndex: index,
-    );
+    return ProductForm(isEditing: true, items: items, editIndex: index);
   }
 }

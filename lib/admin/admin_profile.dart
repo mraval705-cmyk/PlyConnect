@@ -1,40 +1,43 @@
 import 'package:flutter/material.dart';
 import '../guest/welcome.dart';
 import '../resources/color_resources.dart';
+import '../resources/sample_data.dart';
 import 'edit_admin_profile.dart';
 import 'manage_orders.dart';
 import 'manage_products.dart';
 import 'reports_page.dart';
 
-class AdminProfilePage extends StatelessWidget {
+class AdminProfilePage extends StatefulWidget {
   const AdminProfilePage({super.key});
 
+  @override
+  State<AdminProfilePage> createState() => _AdminProfilePageState();
+}
+
+class _AdminProfilePageState extends State<AdminProfilePage> {
   void showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget information(String label, String value) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 11,
               color: ColorResources.lightText,
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 16,
-              color: ColorResources.heading,
-            ),
+            style: const TextStyle(fontSize: 16, color: ColorResources.heading),
           ),
         ],
       ),
@@ -43,7 +46,7 @@ class AdminProfilePage extends StatelessWidget {
 
   Widget card(Widget child) {
     return Container(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: ColorResources.white,
         borderRadius: BorderRadius.circular(16),
@@ -64,11 +67,8 @@ class AdminProfilePage extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon, color: ColorResources.primary),
-      title: Text(
-        title,
-        style: TextStyle(color: ColorResources.heading),
-      ),
-      trailing: Icon(
+      title: Text(title, style: const TextStyle(color: ColorResources.heading)),
+      trailing: const Icon(
         Icons.chevron_right,
         color: ColorResources.lightText,
       ),
@@ -116,8 +116,7 @@ class AdminProfilePage extends StatelessWidget {
               TextField(
                 controller: first,
                 obscureText: true,
-                decoration:
-                    const InputDecoration(labelText: 'New password'),
+                decoration: const InputDecoration(labelText: 'New password'),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -137,10 +136,7 @@ class AdminProfilePage extends StatelessWidget {
             ElevatedButton(
               onPressed: () {
                 if (first.text.length < 6) {
-                  showMessage(
-                    context,
-                    'Password must be at least 6 letters.',
-                  );
+                  showMessage(context, 'Password must be at least 6 letters.');
                   return;
                 }
 
@@ -166,20 +162,22 @@ class AdminProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final admin = SampleData.adminUser;
+
     return Scaffold(
       backgroundColor: ColorResources.background,
       appBar: AppBar(
-        title: Text('Admin Profile'),
+        title: const Text('Admin Profile'),
         backgroundColor: ColorResources.background,
         foregroundColor: ColorResources.primary,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
 
               Center(
                 child: ClipOval(
@@ -192,32 +190,32 @@ class AdminProfilePage extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               Text(
-                'Rajesh Kumar',
+                '${admin['name'] ?? 'Rajesh Kumar'}',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: ColorResources.primary,
                 ),
               ),
 
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
 
               Text(
-                'admin@plyconnect.com',
+                '${admin['email'] ?? 'admin@plyconnect.com'}',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: ColorResources.text),
+                style: const TextStyle(color: ColorResources.text),
               ),
 
-              SizedBox(height: 6),
+              const SizedBox(height: 6),
 
               Container(
                 alignment: Alignment.center,
                 child: Container(
-                  padding: EdgeInsets.symmetric(
+                  padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 6,
                   ),
@@ -227,8 +225,8 @@ class AdminProfilePage extends StatelessWidget {
                     border: Border.all(color: ColorResources.border),
                   ),
                   child: Text(
-                    'SHOP ADMINISTRATOR',
-                    style: TextStyle(
+                    '${admin['role'] ?? 'SHOP ADMINISTRATOR'}',
+                    style: const TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: ColorResources.primary,
@@ -237,7 +235,7 @@ class AdminProfilePage extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: 24),
+              const SizedBox(height: 24),
 
               card(
                 Column(
@@ -245,7 +243,7 @@ class AdminProfilePage extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(
+                        const Expanded(
                           child: Text(
                             'Personal Information',
                             style: TextStyle(
@@ -260,21 +258,35 @@ class AdminProfilePage extends StatelessWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => EditAdminProfilePage(),
+                                builder: (context) =>
+                                    const EditAdminProfilePage(),
                               ),
-                            );
+                            ).then((changed) {
+                              if (changed == true) {
+                                setState(() {});
+                              }
+                            });
                           },
-                          child: Text(
+                          child: const Text(
                             'Edit Profile',
                             style: TextStyle(color: ColorResources.primary),
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: 12),
-                    information('FULL NAME', 'Rajesh Kumar'),
-                    information('MOBILE NUMBER', '+91 98765 43210'),
-                    information('EMAIL ADDRESS', 'admin@plyconnect.com'),
+                    const SizedBox(height: 12),
+                    information(
+                      'FULL NAME',
+                      '${admin['name'] ?? 'Rajesh Kumar'}',
+                    ),
+                    information(
+                      'MOBILE NUMBER',
+                      '+91 ${admin['mobile'] ?? '9876543210'}',
+                    ),
+                    information(
+                      'EMAIL ADDRESS',
+                      '${admin['email'] ?? 'admin@plyconnect.com'}',
+                    ),
                   ],
                 ),
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../components/admin/loading_ring.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import 'customer_details.dart';
 
 class ManageCustomersPage extends StatefulWidget {
   const ManageCustomersPage({super.key});
@@ -13,8 +14,9 @@ class ManageCustomersPage extends StatefulWidget {
 class _ManageCustomersPageState extends State<ManageCustomersPage> {
   String search = '';
 
-  final List<Map<String, dynamic>> customers =
-      List<Map<String, dynamic>>.from(SampleData.customers);
+  final List<Map<String, dynamic>> customers = List<Map<String, dynamic>>.from(
+    SampleData.customers,
+  );
 
   @override
   void initState() {
@@ -35,9 +37,9 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
   }
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// The pending load. It is kept in a field because build() runs many times,
@@ -68,95 +70,115 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: ColorResources.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: ColorResources.border),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: ColorResources.background,
-              shape: BoxShape.circle,
-              border: Border.all(color: ColorResources.border),
-            ),
-            child: Text(
-              initialOf('${customer['name']}'),
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: ColorResources.primary,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CustomerDetailsPage(
+                name: '${customer['name']}',
+                email: '${customer['email']}',
+                mobile: '${customer['mobile']}',
+                userId: userId,
               ),
             ),
-          ),
-
-          const SizedBox(width: 16),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${customer['name']}',
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: ColorResources.background,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: ColorResources.border),
+                ),
+                child: Text(
+                  initialOf('${customer['name']}'),
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: ColorResources.heading,
+                    color: ColorResources.primary,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${customer['email']}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: ColorResources.text,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '+91 ${customer['mobile']}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: ColorResources.lightText,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: ColorResources.background,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    '${orderCountOf(userId)} Orders',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: ColorResources.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
 
-          IconButton(
-            tooltip: 'Call customer',
-            onPressed: () {
-              showMessage('Calling will be connected later.');
-            },
-            icon: const Icon(
-              Icons.call_outlined,
-              color: ColorResources.primary,
-            ),
+              const SizedBox(width: 16),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${customer['name']}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: ColorResources.heading,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${customer['email']}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: ColorResources.text,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '+91 ${customer['mobile']}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: ColorResources.lightText,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: ColorResources.background,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        '${orderCountOf(userId)} Orders • Tap for details',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: ColorResources.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              IconButton(
+                tooltip: 'Call customer',
+                onPressed: () {
+                  showMessage('Calling +91 ${customer['mobile']} (Demo)');
+                },
+                icon: const Icon(
+                  Icons.call_outlined,
+                  color: ColorResources.primary,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -227,10 +249,7 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
               child: TextField(
                 decoration: const InputDecoration(
                   hintText: 'Search Customer',
-                  prefixIcon: Icon(
-                    Icons.search,
-                    color: ColorResources.primary,
-                  ),
+                  prefixIcon: Icon(Icons.search, color: ColorResources.primary),
                 ),
                 onChanged: (value) {
                   setState(() {
@@ -265,19 +284,19 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
                             child: Center(
                               child: Text(
                                 'No customer found.',
-                                style: TextStyle(
-                                  color: ColorResources.text,
-                                ),
+                                style: TextStyle(color: ColorResources.text),
                               ),
                             ),
                           ),
                         ]
                       : list
-                          .where((item) =>
-                              visible.any((shown) =>
-                                  shown['id'] == item['id']))
-                          .map(customerCard)
-                          .toList();
+                            .where(
+                              (item) => visible.any(
+                                (shown) => shown['id'] == item['id'],
+                              ),
+                            )
+                            .map(customerCard)
+                            .toList();
 
                   return RefreshIndicator(
                     onRefresh: reload,

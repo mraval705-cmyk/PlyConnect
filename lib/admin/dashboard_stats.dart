@@ -49,7 +49,7 @@ class DashboardStats extends StatelessWidget {
             Expanded(
               child: StatCard(
                 label: 'REVENUE',
-                value: '${revenue.toStringAsFixed(0)}',
+                value: revenue.toStringAsFixed(0),
                 icon: Icons.payments_outlined,
                 prefix: '₹',
               ),

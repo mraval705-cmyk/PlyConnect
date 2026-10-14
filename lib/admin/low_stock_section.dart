@@ -48,7 +48,9 @@ class LowStockSection extends StatelessWidget {
     return Column(
       children: low.map((item) {
         final value = item['stock'];
-        final count = value is num ? value.toInt() : int.tryParse('$value') ?? 0;
+        final count = value is num
+            ? value.toInt()
+            : int.tryParse('$value') ?? 0;
 
         return LowStockRow(
           name: '${item['name']}',

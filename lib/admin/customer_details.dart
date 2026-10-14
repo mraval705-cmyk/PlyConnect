@@ -31,9 +31,7 @@ class CustomerDetailsPage extends StatelessWidget {
     // Only the sample orders that belong to this customer.
     final orderList = SampleData.ordersOfUser(userId);
 
-    final models = orderList
-        .map((order) => OrderModel.fromMap(order))
-        .toList();
+    final models = orderList.map((order) => OrderModel.fromMap(order)).toList();
 
     // Total money this customer has spent, worked out with fold.
     final spent = models.fold<double>(0, (sum, order) => sum + order.total);

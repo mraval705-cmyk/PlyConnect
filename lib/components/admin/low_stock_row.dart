@@ -63,10 +63,7 @@ class LowStockRow extends StatelessWidget {
               ],
             ),
           ),
-          TextButton(
-            onPressed: onUpdate,
-            child: const Text('Update'),
-          ),
+          TextButton(onPressed: onUpdate, child: const Text('Update')),
         ],
       ),
     );

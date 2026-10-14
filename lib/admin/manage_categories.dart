@@ -16,21 +16,54 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage> {
 
   // A working copy of the sample list, so removing a category keeps the
   // change for the rest of the session.
-  final List<Map<String, dynamic>> categories =
-      List<Map<String, dynamic>>.from(SampleData.categories);
+  final List<Map<String, dynamic>> categories = List<Map<String, dynamic>>.from(
+    SampleData.categories,
+  );
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Opens a confirmation dialog before anything is deleted.
+  void askBeforeDelete(String title, VoidCallback onYes) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(title),
+          content: const Text('This action cannot be undone.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                onYes();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ColorResources.primary,
+                foregroundColor: ColorResources.white,
+              ),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
     );
   }
 
   void removeItem(String id) {
-    setState(() {
-      categories.removeWhere((item) => item['id'] == id);
-    });
+    askBeforeDelete('Delete this category?', () {
+      setState(() {
+        categories.removeWhere((item) => item['id'] == id);
+      });
 
-    showMessage('Category removed.');
+      showMessage('Category removed.');
+    });
   }
 
   Widget categoryCard(Map<String, dynamic> category) {
@@ -74,9 +107,16 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => EditCategoryPage(),
+                  builder: (context) => EditCategoryPage(
+                    items: categories,
+                    index: categories.indexOf(category),
+                  ),
                 ),
-              );
+              ).then((changed) {
+                if (changed == true) {
+                  setState(() {});
+                }
+              });
             },
             icon: const Icon(
               Icons.edit_outlined,
@@ -144,9 +184,14 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => AddCategoryPage(),
+                            builder: (context) =>
+                                AddCategoryPage(items: categories),
                           ),
-                        );
+                        ).then((changed) {
+                          if (changed == true) {
+                            setState(() {});
+                          }
+                        });
                       },
                       icon: const Icon(Icons.add),
                       label: const Text('Add Category'),
@@ -161,7 +206,29 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage> {
 
             Expanded(
               child: visible.isEmpty
-                  ? const SizedBox.shrink()
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'No category found.',
+                            style: TextStyle(color: ColorResources.text),
+                          ),
+                          if (search.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                setState(() {
+                                  search = '';
+                                });
+                              },
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('Clear search'),
+                            ),
+                          ],
+                        ],
+                      ),
+                    )
                   : ListView(
                       padding: const EdgeInsets.all(16),
                       children: visible.map(categoryCard).toList(),

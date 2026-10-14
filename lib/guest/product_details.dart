@@ -1,40 +1,30 @@
 import 'package:flutter/material.dart';
 import '../login.dart';
 import '../resources/color_resources.dart';
-import '../user/order_summary.dart';
 import 'browse_products.dart';
-import 'compare_products.dart';
 import 'contact_shop.dart';
 import 'select_product.dart';
 
 class ProductDetailsPage extends StatelessWidget {
   final Map<String, String> product;
 
-  const ProductDetailsPage({
-    super.key,
-    required this.product,
-  });
+  const ProductDetailsPage({super.key, required this.product});
 
   void openPage(BuildContext context, Widget page) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => page),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 
   void openLogin(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const LoginPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const LoginPage()),
     );
   }
 
   void showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget specification(String title, String value) {
@@ -124,10 +114,7 @@ class ProductDetailsPage extends StatelessWidget {
 
             Text(
               '${product['category']} Plywood',
-              style: const TextStyle(
-                fontSize: 16,
-                color: ColorResources.text,
-              ),
+              style: const TextStyle(fontSize: 16, color: ColorResources.text),
             ),
 
             const SizedBox(height: 16),
@@ -272,10 +259,7 @@ class ProductDetailsPage extends StatelessWidget {
             const Text(
               'Please login to place an order or save products.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                color: ColorResources.lightText,
-              ),
+              style: TextStyle(fontSize: 12, color: ColorResources.lightText),
             ),
 
             const SizedBox(height: 24),

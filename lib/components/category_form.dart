@@ -3,10 +3,14 @@ import '../resources/color_resources.dart';
 
 class CategoryForm extends StatefulWidget {
   final bool isEditing;
+  final List<Map<String, dynamic>>? items;
+  final int editIndex;
 
   const CategoryForm({
     super.key,
     this.isEditing = false,
+    this.items,
+    this.editIndex = 0,
   });
 
   @override
@@ -24,18 +28,26 @@ class _CategoryFormState extends State<CategoryForm> {
     super.initState();
 
     if (widget.isEditing) {
-      nameController.text = 'BWP Grade';
-      descriptionController.text =
-          'Boiling Water Proof marine grade plywood, '
-          'ideal for high-moisture areas like kitchens '
-          'and bathrooms.';
+      if (widget.items != null &&
+          widget.editIndex >= 0 &&
+          widget.editIndex < widget.items!.length) {
+        final item = widget.items![widget.editIndex];
+        nameController.text = '${item['name'] ?? ''}';
+        descriptionController.text = '${item['description'] ?? ''}';
+      } else {
+        nameController.text = 'BWP Grade';
+        descriptionController.text =
+            'Boiling Water Proof marine grade plywood, '
+            'ideal for high-moisture areas like kitchens '
+            'and bathrooms.';
+      }
     }
   }
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   InputDecoration fieldDesign(String hint) {
@@ -43,9 +55,7 @@ class _CategoryFormState extends State<CategoryForm> {
       hintText: hint,
       filled: true,
       fillColor: ColorResources.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(color: ColorResources.border),
@@ -59,7 +69,8 @@ class _CategoryFormState extends State<CategoryForm> {
 
   bool isLoading = false;
 
-  // Writes the category into the "categories" collection in Firestore.
+  // The category is added to, or changed inside, the list that the
+  // Manage Categories screen passed in. Nothing is sent to a server.
   Future<void> saveCategory() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -70,6 +81,36 @@ class _CategoryFormState extends State<CategoryForm> {
     });
 
     try {
+      final existingId =
+          (widget.isEditing &&
+              widget.items != null &&
+              widget.editIndex >= 0 &&
+              widget.editIndex < widget.items!.length)
+          ? '${widget.items![widget.editIndex]['id']}'
+          : 'C${DateTime.now().millisecondsSinceEpoch}';
+
+      final existingImage =
+          (widget.isEditing &&
+              widget.items != null &&
+              widget.editIndex >= 0 &&
+              widget.editIndex < widget.items!.length)
+          ? '${widget.items![widget.editIndex]['image'] ?? 'assets/images/commercial.png'}'
+          : 'assets/images/commercial.png';
+
+      final category = <String, dynamic>{
+        'id': existingId,
+        'name': nameController.text.trim(),
+        'description': descriptionController.text.trim(),
+        'image': existingImage,
+      };
+
+      if (widget.items != null) {
+        if (widget.isEditing) {
+          widget.items![widget.editIndex] = category;
+        } else {
+          widget.items!.add(category);
+        }
+      }
 
       if (!mounted) {
         return;
@@ -77,9 +118,9 @@ class _CategoryFormState extends State<CategoryForm> {
 
       showMessage(widget.isEditing ? 'Category updated.' : 'Category saved.');
 
-      Future.delayed(const Duration(milliseconds: 600), () {
+      Future.delayed(const Duration(milliseconds: 400), () {
         if (mounted) {
-          Navigator.pop(context);
+          Navigator.pop(context, true);
         }
       });
     } catch (error) {
@@ -107,9 +148,7 @@ class _CategoryFormState extends State<CategoryForm> {
     return Scaffold(
       backgroundColor: ColorResources.background,
       appBar: AppBar(
-        title: Text(
-          widget.isEditing ? 'Edit Category' : 'Add Category',
-        ),
+        title: Text(widget.isEditing ? 'Edit Category' : 'Add Category'),
         backgroundColor: ColorResources.background,
         foregroundColor: ColorResources.primary,
       ),
@@ -121,27 +160,74 @@ class _CategoryFormState extends State<CategoryForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Text(
+                  widget.isEditing ? 'CATEGORY MEDIA' : 'CATEGORY IMAGE',
+                  style: TextStyle(fontSize: 12, color: ColorResources.text),
+                ),
+
                 SizedBox(height: 12),
 
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
-                    widget.isEditing
-                        ? 'assets/images/commercial.png'
-                        : 'assets/images/home_banner.png',
-                    height: 190,
-                    fit: BoxFit.cover,
+                Container(
+                  padding: EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: ColorResources.white,
+                    border: Border.all(color: ColorResources.border),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      if (widget.isEditing)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.asset(
+                            (widget.items != null &&
+                                    widget.editIndex >= 0 &&
+                                    widget.editIndex < widget.items!.length)
+                                ? '${widget.items![widget.editIndex]['image'] ?? 'assets/images/commercial.png'}'
+                                : 'assets/images/commercial.png',
+                            width: 120,
+                            height: 100,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      else
+                        Icon(
+                          Icons.add_a_photo_outlined,
+                          size: 48,
+                          color: ColorResources.lightText,
+                        ),
+
+                      SizedBox(height: 12),
+
+                      Text(
+                        widget.isEditing
+                            ? 'Current Image'
+                            : 'Upload Category Image',
+                        style: TextStyle(color: ColorResources.text),
+                      ),
+
+                      SizedBox(height: 8),
+
+                      TextButton(
+                        onPressed: () {
+                          showMessage(
+                            'Image selection will be connected later.',
+                          );
+                        },
+                        child: Text(
+                          widget.isEditing ? 'Change Image' : 'Choose File',
+                          style: TextStyle(color: ColorResources.primary),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
 
-                SizedBox(height: 28),
+                SizedBox(height: 24),
 
                 Text(
                   'CATEGORY NAME',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: ColorResources.text,
-                  ),
+                  style: TextStyle(fontSize: 12, color: ColorResources.text),
                 ),
 
                 SizedBox(height: 8),
@@ -149,9 +235,7 @@ class _CategoryFormState extends State<CategoryForm> {
                 TextFormField(
                   controller: nameController,
                   textCapitalization: TextCapitalization.words,
-                  decoration: fieldDesign(
-                    'e.g., Marine Grade Plywood',
-                  ),
+                  decoration: fieldDesign('e.g., Marine Grade Plywood'),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please enter category name';
@@ -164,10 +248,7 @@ class _CategoryFormState extends State<CategoryForm> {
 
                 Text(
                   'SHORT DESCRIPTION',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: ColorResources.text,
-                  ),
+                  style: TextStyle(fontSize: 12, color: ColorResources.text),
                 ),
 
                 SizedBox(height: 8),
@@ -186,55 +267,6 @@ class _CategoryFormState extends State<CategoryForm> {
                     return null;
                   },
                 ),
-
-                if (widget.isEditing) ...[
-                  SizedBox(height: 24),
-
-                  Text(
-                    'CATEGORY THUMBNAIL',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: ColorResources.text,
-                    ),
-                  ),
-
-                  SizedBox(height: 8),
-
-                  Container(
-                    padding: EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: ColorResources.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: ColorResources.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.image_outlined,
-                          color: ColorResources.primary,
-                        ),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'category_edit.png',
-                            style: TextStyle(color: ColorResources.text),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            showMessage(
-                              'Image selection will be connected later.',
-                            );
-                          },
-                          child: Text(
-                            'Change',
-                            style: TextStyle(color: ColorResources.primary),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
 
                 SizedBox(height: 32),
 
@@ -268,9 +300,7 @@ class _CategoryFormState extends State<CategoryForm> {
 
                 OutlinedButton(
                   onPressed: () {
-                    showMessage(
-                      'Cancel navigation will be connected later.',
-                    );
+                    showMessage('Cancel navigation will be connected later.');
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ColorResources.primary,

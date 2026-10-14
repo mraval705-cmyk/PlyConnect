@@ -43,8 +43,7 @@ class SampleData {
       'price': 155,
       'feature': 'Termite Proof',
       'image': 'assets/images/club_prime.png',
-      'description':
-          'Premium marine plywood with lifetime termite resistance.',
+      'description': 'Premium marine plywood with lifetime termite resistance.',
     },
     {
       'id': 'P004',
@@ -115,8 +114,7 @@ class SampleData {
       'price': 72,
       'feature': 'Natural Grain',
       'image': 'assets/images/club_prime.png',
-      'description':
-          'Natural wood veneer for surface finishing on plywood.',
+      'description': 'Natural wood veneer for surface finishing on plywood.',
     },
   ];
 
@@ -388,6 +386,29 @@ class SampleData {
     if (email != null) currentUser['email'] = email;
     if (mobile != null) currentUser['mobile'] = mobile;
     if (address != null) currentUser['address'] = address;
+  }
+
+  // ------------------------------------------------------------- admin user
+
+  /// The signed-in admin.
+  ///
+  /// Stored here so the Admin Profile and Edit Admin Profile screens can read
+  /// and update the values during the session.
+  static final Map<String, dynamic> adminUser = {
+    'name': 'Rajesh Kumar',
+    'email': 'admin@plyconnect.com',
+    'mobile': '9876543210',
+    'role': 'SHOP ADMINISTRATOR',
+  };
+
+  static void updateAdminProfile({
+    String? name,
+    String? email,
+    String? mobile,
+  }) {
+    if (name != null) adminUser['name'] = name;
+    if (email != null) adminUser['email'] = email;
+    if (mobile != null) adminUser['mobile'] = mobile;
   }
 
   /// Products of one brand, used by the brand page.

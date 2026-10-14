@@ -75,8 +75,10 @@ class _TouchSliderState extends State<TouchSlider> {
         // The box above the handle is pushed in from the right when the
         // handle is close to the end, so it never falls off the screen.
         const boxWidth = 74.0;
-        final boxLeft = (handleLeft + 12 - boxWidth / 2)
-            .clamp(0.0, (barWidth - boxWidth).clamp(0.0, double.infinity));
+        final boxLeft = (handleLeft + 12 - boxWidth / 2).clamp(
+          0.0,
+          (barWidth - boxWidth).clamp(0.0, double.infinity),
+        );
 
         return SizedBox(
           height: 62,
