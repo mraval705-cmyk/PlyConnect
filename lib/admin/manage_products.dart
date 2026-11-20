@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import '../services/product_service.dart';
 import 'add_product.dart';
 import 'edit_product.dart';
 
@@ -17,11 +18,30 @@ class _ManageProductsPageState extends State<ManageProductsPage> {
   // Ids of the products the admin ticked with the checkbox.
   final Set<String> selected = <String>{};
 
-  // A working copy of the sample list, so removing a product keeps the
-  // change for the rest of the session.
+  // A working copy of the list, loaded from Firestore or SampleData.
   final List<Map<String, dynamic>> products = List<Map<String, dynamic>>.from(
     SampleData.products,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProducts();
+  }
+
+  Future<void> _loadProducts() async {
+    try {
+      final list = await ProductService.getProducts();
+      if (list.isNotEmpty && mounted) {
+        setState(() {
+          products.clear();
+          products.addAll(list);
+        });
+      }
+    } catch (e) {
+      debugPrint('Load products error: $e');
+    }
+  }
 
   void showMessage(String message) {
     ScaffoldMessenger.of(
@@ -66,6 +86,11 @@ class _ManageProductsPageState extends State<ManageProductsPage> {
         selected.remove(id);
       });
 
+      ProductService.deleteProduct(id).catchError((e) {
+        debugPrint('Firestore delete error: $e');
+      });
+      SampleData.products.removeWhere((item) => item['id'] == id);
+
       showMessage('Product removed.');
     });
   }
@@ -78,10 +103,18 @@ class _ManageProductsPageState extends State<ManageProductsPage> {
     }
 
     askBeforeDelete('Delete ${selected.length} products?', () {
+      final toRemove = List<String>.from(selected);
       setState(() {
         products.removeWhere((item) => selected.contains(item['id']));
         selected.clear();
       });
+
+      for (final id in toRemove) {
+        ProductService.deleteProduct(id).catchError((e) {
+          debugPrint('Firestore batch delete error: $e');
+        });
+        SampleData.products.removeWhere((item) => item['id'] == id);
+      }
 
       showMessage('Selected products removed.');
     });
@@ -110,7 +143,15 @@ class _ManageProductsPageState extends State<ManageProductsPage> {
     );
 
     if (changed == true) {
-      setState(() {});
+      final list = await ProductService.getProducts();
+      if (list.isNotEmpty && mounted) {
+        setState(() {
+          products.clear();
+          products.addAll(list);
+        });
+      } else if (mounted) {
+        setState(() {});
+      }
       showMessage('List updated.');
     }
   }
@@ -256,7 +297,7 @@ class _ManageProductsPageState extends State<ManageProductsPage> {
 
   @override
   Widget build(BuildContext context) {
-    // where() filters the sample list, the same way it would filter live data.
+    // where() filters the list, dynamically reflecting live products.
     final visible = products.where((product) {
       final name = '${product['name']}'.toLowerCase();
       final brand = '${product['brand']}'.toLowerCase();
@@ -397,3 +438,50 @@ class _ManageProductsPageState extends State<ManageProductsPage> {
     );
   }
 }
+
+// Scaffold
+// ├── AppBar
+// │   └── Text ('Products')
+// ├── floatingActionButton: FloatingActionButton
+// │   └── Icon (add)
+// └── body: SafeArea
+//     └── Column
+//         ├── Padding
+//         │   └── Row
+//         │       ├── Expanded
+//         │       │   └── TextField (Search bar)
+//         │       │       └── prefixIcon: Icon (search)
+//         │       ├── SizedBox
+//         │       └── ElevatedButton.icon
+//         │           ├── Icon (add)
+//         │           └── Text ('Add')
+//         ├── AnimatedSize
+//         │   └── Container (Batch action bar)
+//         │       └── Row
+//         │           ├── Text (Selected count)
+//         │           ├── TextButton ('Select all')
+//         │           └── TextButton ('Delete')
+//         └── Expanded
+//             └── ListView.builder
+//                 └── Container (Product Card)
+//                     └── Row
+//                         ├── Checkbox
+//                         ├── ClipRRect
+//                         │   └── Image.asset (Product thumbnail)
+//                         ├── SizedBox
+//                         └── Expanded
+//                             └── Column
+//                                 ├── Text (Product name)
+//                                 ├── SizedBox
+//                                 ├── Text (Brand name)
+//                                 ├── SizedBox
+//                                 ├── Wrap
+//                                 │   ├── Container
+//                                 │   │   └── Text (Thickness)
+//                                 │   └── Text (Price)
+//                                 ├── SizedBox
+//                                 └── Row
+//                                     ├── IconButton
+//                                     │   └── Icon (edit)
+//                                     └── IconButton
+//                                         └── Icon (delete)

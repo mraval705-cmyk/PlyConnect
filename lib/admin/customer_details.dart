@@ -175,3 +175,40 @@ class CustomerDetailsPage extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+
+// Scaffold
+// ├── AppBar
+// │   └── Text ('Customer')
+// └── body: SingleChildScrollView
+//     └── Padding
+//         └── Column
+//             ├── Center
+//             │   └── Container (Large Avatar)
+//             │       └── Text (Initial letter)
+//             ├── SizedBox
+//             ├── Center
+//             │   └── Text (Customer Name)
+//             ├── SizedBox
+//             ├── Center
+//             │   └── Text (Email • Phone)
+//             ├── SizedBox
+//             ├── Row
+//             │   ├── Expanded
+//             │   │   └── StatCard (ORDERS)
+//             │   └── Expanded
+//             │       └── StatCard (TOTAL SPENT)
+//             ├── SizedBox
+//             └── SectionBox ('Order History')
+//                 └── Column
+//                     └── Container (Order History Row)
+//                         └── Row
+//                             ├── Column (Order ID + Date)
+//                             └── Column (Amount + Status)

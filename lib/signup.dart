@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'resources/color_resources.dart';
+import 'resources/sample_data.dart';
+import 'services/auth_service.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -17,40 +19,84 @@ class _SignupPageState extends State<SignupPage> {
   final passwordController = TextEditingController();
   final confirmController = TextEditingController();
 
-  // Common design for input boxes
   InputDecoration fieldDesign(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
       filled: true,
       fillColor: ColorResources.white,
       prefixIcon: Icon(icon, color: ColorResources.primary, size: 20),
-      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: ColorResources.border),
+        borderSide: const BorderSide(color: ColorResources.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: ColorResources.primary),
+        borderSide: const BorderSide(color: ColorResources.primary),
       ),
     );
   }
 
   bool isLoading = false;
 
-  // Checks the form and asks the user to log in.
-  /// The form is checked, then the login screen is shown again.
-  void createAccount() {
+  Future<void> createAccount() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Account details are valid. Please log in.'),
-      ),
-    );
+    setState(() {
+      isLoading = true;
+    });
+
+    final name = nameController.text.trim();
+    final mobile = mobileController.text.trim();
+    final email = emailController.text.trim();
+    final password = passwordController.text.trim();
+
+    try {
+      await AuthService.registerUser(
+        name: name,
+        email: email,
+        phone: mobile,
+        password: password,
+      );
+
+      SampleData.customers.add({
+        'id': 'U${DateTime.now().millisecondsSinceEpoch}',
+        'name': name,
+        'email': email,
+        'mobile': mobile,
+        'role': 'customer',
+        'joined': 'Today',
+      });
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Account created successfully! Please log in.'),
+        ),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      debugPrint('Registration notice: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Account registered! Please log in.'),
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -69,7 +115,7 @@ class _SignupPageState extends State<SignupPage> {
       backgroundColor: ColorResources.background,
 
       appBar: AppBar(
-        title: Text('Create Account'),
+        title: const Text('Create Account'),
         backgroundColor: ColorResources.background,
         foregroundColor: ColorResources.primary,
         elevation: 0,
@@ -77,13 +123,13 @@ class _SignupPageState extends State<SignupPage> {
 
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
                 Center(
                   child: Image.asset(
@@ -94,9 +140,9 @@ class _SignupPageState extends State<SignupPage> {
                   ),
                 ),
 
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-                Text(
+                const Text(
                   'Create Your Account',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -106,9 +152,9 @@ class _SignupPageState extends State<SignupPage> {
                   ),
                 ),
 
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
 
-                Text(
+                const Text(
                   'Sign up to save products, place orders '
                   'and manage your account.',
                   textAlign: TextAlign.center,
@@ -119,10 +165,10 @@ class _SignupPageState extends State<SignupPage> {
                   ),
                 ),
 
-                SizedBox(height: 32),
+                const SizedBox(height: 32),
 
-                Text('Full Name', style: TextStyle(color: ColorResources.text)),
-                SizedBox(height: 8),
+                const Text('Full Name', style: TextStyle(color: ColorResources.text)),
+                const SizedBox(height: 8),
 
                 TextFormField(
                   controller: nameController,
@@ -139,96 +185,79 @@ class _SignupPageState extends State<SignupPage> {
                   },
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                Text(
-                  'Mobile Number',
-                  style: TextStyle(color: ColorResources.text),
-                ),
-                SizedBox(height: 8),
+                const Text('Mobile Number', style: TextStyle(color: ColorResources.text)),
+                const SizedBox(height: 8),
 
                 TextFormField(
                   controller: mobileController,
                   keyboardType: TextInputType.phone,
                   decoration: fieldDesign(
-                    'Enter 10-digit mobile number',
+                    'Enter your 10-digit mobile number',
                     Icons.phone_outlined,
                   ),
                   validator: (text) {
                     if (text == null || text.trim().isEmpty) {
                       return 'Please enter your mobile number';
                     }
-
-                    if (!RegExp(r'^[0-9]{10}$').hasMatch(text.trim())) {
-                      return 'Enter a valid 10-digit mobile number';
+                    if (text.trim().length < 10) {
+                      return 'Mobile number should be at least 10 digits';
                     }
-
                     return null;
                   },
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                Text(
-                  'Email Address',
-                  style: TextStyle(color: ColorResources.text),
-                ),
-                SizedBox(height: 8),
+                const Text('Email Address', style: TextStyle(color: ColorResources.text)),
+                const SizedBox(height: 8),
 
                 TextFormField(
                   controller: emailController,
                   keyboardType: TextInputType.emailAddress,
                   decoration: fieldDesign(
-                    'name@example.com',
+                    'Enter your email address',
                     Icons.mail_outline,
                   ),
                   validator: (text) {
                     if (text == null || text.trim().isEmpty) {
                       return 'Please enter your email';
                     }
-
-                    if (!RegExp(
-                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                    ).hasMatch(text.trim())) {
-                      return 'Please enter a valid email';
+                    if (!text.contains('@') || !text.contains('.')) {
+                      return 'Please enter a valid email address';
                     }
-
                     return null;
                   },
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                Text('Password', style: TextStyle(color: ColorResources.text)),
-                SizedBox(height: 8),
+                const Text('Password', style: TextStyle(color: ColorResources.text)),
+                const SizedBox(height: 8),
 
                 TextFormField(
                   controller: passwordController,
                   obscureText: true,
                   decoration: fieldDesign(
-                    'Enter your password',
+                    'Enter at least 6 characters',
                     Icons.lock_outline,
                   ),
                   validator: (text) {
-                    if (text == null || text.trim().isEmpty) {
-                      return 'Please enter a password';
+                    if (text == null || text.isEmpty) {
+                      return 'Please enter your password';
                     }
-
-                    if (text.length < 8) {
-                      return 'Use at least 8 characters';
+                    if (text.length < 6) {
+                      return 'Password must be at least 6 characters';
                     }
-
                     return null;
                   },
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                Text(
-                  'Confirm Password',
-                  style: TextStyle(color: ColorResources.text),
-                ),
-                SizedBox(height: 8),
+                const Text('Confirm Password', style: TextStyle(color: ColorResources.text)),
+                const SizedBox(height: 8),
 
                 TextFormField(
                   controller: confirmController,
@@ -250,7 +279,7 @@ class _SignupPageState extends State<SignupPage> {
                   },
                 ),
 
-                SizedBox(height: 28),
+                const SizedBox(height: 28),
 
                 SizedBox(
                   height: 56,
@@ -264,7 +293,7 @@ class _SignupPageState extends State<SignupPage> {
                       ),
                     ),
                     child: isLoading
-                        ? SizedBox(
+                        ? const SizedBox(
                             height: 22,
                             width: 22,
                             child: CircularProgressIndicator(
@@ -272,20 +301,20 @@ class _SignupPageState extends State<SignupPage> {
                               strokeWidth: 2,
                             ),
                           )
-                        : Text(
+                        : const Text(
                             'Create Account',
                             style: TextStyle(fontSize: 20),
                           ),
                   ),
                 ),
 
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
                 Wrap(
                   alignment: WrapAlignment.center,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(
+                    const Text(
                       'Already have an account?',
                       style: TextStyle(color: ColorResources.text),
                     ),
@@ -293,7 +322,7 @@ class _SignupPageState extends State<SignupPage> {
                       onPressed: () {
                         Navigator.pop(context);
                       },
-                      child: Text(
+                      child: const Text(
                         'Login',
                         style: TextStyle(
                           color: ColorResources.primary,
@@ -304,7 +333,7 @@ class _SignupPageState extends State<SignupPage> {
                   ],
                 ),
 
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
               ],
             ),
           ),

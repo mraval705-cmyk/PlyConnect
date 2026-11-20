@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../components/admin/order_detail_sheet.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import '../services/order_service.dart';
 
 class ManageOrdersPage extends StatefulWidget {
   const ManageOrdersPage({super.key});
@@ -16,10 +17,30 @@ class _ManageOrdersPageState extends State<ManageOrdersPage> {
 
   final statuses = ['All', 'Pending', 'Confirmed', 'Processing', 'Delivered'];
 
-  // A working copy, so changing a status keeps the change for this session.
+  // A working copy of orders.
   final List<Map<String, dynamic>> orders = List<Map<String, dynamic>>.from(
     SampleData.orders,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOrders();
+  }
+
+  Future<void> _loadOrders() async {
+    try {
+      final list = await OrderService.getOrders();
+      if (list.isNotEmpty && mounted) {
+        setState(() {
+          orders.clear();
+          orders.addAll(list);
+        });
+      }
+    } catch (e) {
+      debugPrint('Load orders error: $e');
+    }
+  }
 
   void showMessage(String message) {
     ScaffoldMessenger.of(
@@ -43,6 +64,11 @@ class _ManageOrdersPageState extends State<ManageOrdersPage> {
 
     setState(() {
       order['status'] = newStatus;
+    });
+
+    final docId = order['id'] ?? order['docId'] ?? '${order['orderId']}';
+    OrderService.updateStatus('$docId', newStatus).catchError((e) {
+      debugPrint('Firestore update order status error: $e');
     });
 
     showMessage('Status changed to $newStatus.');
@@ -139,7 +165,7 @@ class _ManageOrdersPageState extends State<ManageOrdersPage> {
                 child: Text(
                   status,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: statusColor(status),
                   ),
@@ -318,3 +344,38 @@ class _ManageOrdersPageState extends State<ManageOrdersPage> {
     );
   }
 }
+
+// Scaffold
+// ├── AppBar
+// │   └── Text ('Manage Orders')
+// └── body: SafeArea
+//     └── Column
+//         ├── Padding
+//         │   └── Column
+//         │       ├── Row
+//         │       │   ├── Expanded -> Container (Pending orders count)
+//         │       │   └── Expanded -> Container (Delivered orders count)
+//         │       ├── SizedBox
+//         │       ├── TextField (Search order ID / customer)
+//         │       ├── SizedBox
+//         │       └── SingleChildScrollView (Horizontal Filter Bar)
+//         │           └── Row
+//         │               └── ChoiceChip (All, Pending, Confirmed, Delivered)
+//         ├── SizedBox
+//         └── Expanded
+//             └── ListView.builder
+//                 └── Container (Order Card)
+//                     └── Column
+//                         ├── Row (Order ID + Status badge)
+//                         ├── SizedBox
+//                         ├── Row (Customer name + Phone)
+//                         ├── Divider
+//                         ├── Row (Product name + specs)
+//                         ├── SizedBox
+//                         ├── Row (Total amount + Order date)
+//                         ├── SizedBox
+//                         └── Row
+//                             ├── Expanded
+//                             │   └── OutlinedButton ('View Details')
+//                             └── Expanded
+//                                 └── ElevatedButton ('Next Status')

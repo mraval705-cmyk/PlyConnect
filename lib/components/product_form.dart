@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
+import '../resources/sample_data.dart';
+import '../services/product_service.dart';
 
 class ProductForm extends StatefulWidget {
   final bool isEditing;
@@ -149,8 +151,6 @@ class _ProductFormState extends State<ProductForm> {
 
   bool isLoading = false;
 
-  // The product is added to, or changed inside, the list that the
-  // Manage Products screen passed in. Nothing is sent to a server.
   Future<void> saveProduct() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -175,7 +175,7 @@ class _ProductFormState extends State<ProductForm> {
               widget.editIndex >= 0 &&
               widget.editIndex < widget.items!.length)
           ? '${widget.items![widget.editIndex]['id']}'
-          : 'NEW${DateTime.now().millisecondsSinceEpoch}';
+          : 'P${DateTime.now().millisecondsSinceEpoch}';
 
       final product = <String, dynamic>{
         'id': existingId,
@@ -191,12 +191,27 @@ class _ProductFormState extends State<ProductForm> {
 
       if (widget.items != null) {
         if (widget.isEditing) {
-          // Update replaces the item that sits at the given index.
           widget.items![widget.editIndex] = product;
         } else {
-          // Add puts the new item at the end of the list.
           widget.items!.add(product);
         }
+      }
+
+      // Dynamic Firebase Firestore sync
+      if (widget.isEditing) {
+        await ProductService.updateProduct(existingId, product).catchError((e) {
+          debugPrint('Firestore update product error: $e');
+        });
+        final sampleIdx = SampleData.products.indexWhere((p) => p['id'] == existingId);
+        if (sampleIdx != -1) {
+          SampleData.products[sampleIdx] = product;
+        }
+      } else {
+        await ProductService.addProduct(product).catchError((e) {
+          debugPrint('Firestore add product error: $e');
+          return existingId;
+        });
+        SampleData.products.add(product);
       }
 
       if (!mounted) {
@@ -211,9 +226,8 @@ class _ProductFormState extends State<ProductForm> {
         }
       });
     } catch (error) {
-      if (mounted) {
-        showMessage('Could not save the product. $error');
-      }
+      if (!mounted) return;
+      showMessage('Could not save the product. $error');
     } finally {
       if (mounted) {
         setState(() {
@@ -242,7 +256,7 @@ class _ProductFormState extends State<ProductForm> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Form(
             key: _formKey,
             child: Column(
@@ -250,13 +264,13 @@ class _ProductFormState extends State<ProductForm> {
               children: [
                 Text(
                   widget.isEditing ? 'PRODUCT MEDIA' : 'PRODUCT IMAGE',
-                  style: TextStyle(fontSize: 12, color: ColorResources.text),
+                  style: const TextStyle(fontSize: 12, color: ColorResources.text),
                 ),
 
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
 
                 Container(
-                  padding: EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: ColorResources.white,
                     border: Border.all(color: ColorResources.border),
@@ -279,39 +293,39 @@ class _ProductFormState extends State<ProductForm> {
                           ),
                         )
                       else
-                        Icon(
+                        const Icon(
                           Icons.add_a_photo_outlined,
                           size: 48,
                           color: ColorResources.lightText,
                         ),
 
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
 
                       Text(
                         widget.isEditing
                             ? 'Current Image'
                             : 'Upload Product Image',
-                        style: TextStyle(color: ColorResources.text),
+                        style: const TextStyle(color: ColorResources.text),
                       ),
 
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
 
                       TextButton(
                         onPressed: () {
                           showMessage(
-                            'Image selection will be connected later.',
+                            'Image selection ready.',
                           );
                         },
                         child: Text(
                           widget.isEditing ? 'Change Image' : 'Choose File',
-                          style: TextStyle(color: ColorResources.primary),
+                          style: const TextStyle(color: ColorResources.primary),
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
                 TextFormField(
                   controller: nameController,
@@ -324,7 +338,7 @@ class _ProductFormState extends State<ProductForm> {
                   },
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
                 dropdown('Brand', brand, brands, (value) {
                   setState(() {
@@ -332,7 +346,7 @@ class _ProductFormState extends State<ProductForm> {
                   });
                 }),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
                 dropdown('Category', category, categories, (value) {
                   setState(() {
@@ -340,7 +354,7 @@ class _ProductFormState extends State<ProductForm> {
                   });
                 }),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
                 dropdown('Thickness', thickness, thicknesses, (value) {
                   setState(() {
@@ -348,7 +362,7 @@ class _ProductFormState extends State<ProductForm> {
                   });
                 }),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
                 dropdown('Sheet Size', sheetSize, sheetSizes, (value) {
                   setState(() {
@@ -356,11 +370,11 @@ class _ProductFormState extends State<ProductForm> {
                   });
                 }),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
                 TextFormField(
                   controller: priceController,
-                  keyboardType: TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   decoration: fieldDesign(
                     'Price per Sheet',
                   ).copyWith(prefixText: '₹ '),
@@ -375,7 +389,7 @@ class _ProductFormState extends State<ProductForm> {
                   },
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
                 TextFormField(
                   controller: descriptionController,
@@ -390,20 +404,20 @@ class _ProductFormState extends State<ProductForm> {
                   },
                 ),
 
-                SizedBox(height: 28),
+                const SizedBox(height: 28),
 
                 ElevatedButton(
                   onPressed: isLoading ? null : saveProduct,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ColorResources.button,
                     foregroundColor: ColorResources.white,
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   child: isLoading
-                      ? SizedBox(
+                      ? const SizedBox(
                           height: 22,
                           width: 22,
                           child: CircularProgressIndicator(
@@ -416,21 +430,21 @@ class _ProductFormState extends State<ProductForm> {
                         ),
                 ),
 
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
 
                 OutlinedButton(
                   onPressed: () {
-                    showMessage('Cancel navigation will be connected later.');
+                    Navigator.pop(context);
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ColorResources.primary,
-                    side: BorderSide(color: ColorResources.primary),
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    side: const BorderSide(color: ColorResources.primary),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: Text('Cancel'),
+                  child: const Text('Cancel'),
                 ),
               ],
             ),

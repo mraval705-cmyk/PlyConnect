@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'resources/theme_resources.dart';
 import 'splash.dart';
 
 /// Entry point of the app.
-///
-/// The app runs on sample data for now, so there is nothing to start up
-/// before the first screen.
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    debugPrint('Firebase init: $e');
+  }
   runApp(const PlyConnectApp());
 }
 
@@ -18,9 +25,6 @@ class PlyConnectApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'PlyConnect',
-
-      // The whole app looks the way it does because of this one line.
-      // To change the colours everywhere, edit ColorResources.
       theme: ThemeResources.light,
       home: const SplashPage(),
     );

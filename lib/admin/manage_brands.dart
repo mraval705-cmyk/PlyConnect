@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import '../services/brand_service.dart';
 import 'add_brand.dart';
 import 'edit_brand.dart';
 
@@ -14,11 +15,29 @@ class ManageBrandsPage extends StatefulWidget {
 class _ManageBrandsPageState extends State<ManageBrandsPage> {
   String search = '';
 
-  // A working copy of the sample list, so removing a brand keeps the change
-  // for the rest of the session.
   final List<Map<String, dynamic>> brands = List<Map<String, dynamic>>.from(
     SampleData.brands,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBrands();
+  }
+
+  Future<void> _loadBrands() async {
+    try {
+      final list = await BrandService.getBrands();
+      if (list.isNotEmpty && mounted) {
+        setState(() {
+          brands.clear();
+          brands.addAll(list);
+        });
+      }
+    } catch (e) {
+      debugPrint('Load brands error: $e');
+    }
+  }
 
   void showMessage(String message) {
     ScaffoldMessenger.of(
@@ -61,6 +80,11 @@ class _ManageBrandsPageState extends State<ManageBrandsPage> {
       setState(() {
         brands.removeWhere((item) => item['id'] == id);
       });
+
+      BrandService.deleteBrand(id).catchError((e) {
+        debugPrint('Firestore delete brand error: $e');
+      });
+      SampleData.brands.removeWhere((item) => item['id'] == id);
 
       showMessage('Brand removed.');
     });
@@ -135,9 +159,9 @@ class _ManageBrandsPageState extends State<ManageBrandsPage> {
                         index: brands.indexOf(brand),
                       ),
                     ),
-                  ).then((changed) {
+                  ).then((changed) async {
                     if (changed == true) {
-                      setState(() {});
+                      await _loadBrands();
                     }
                   });
                 },
@@ -163,7 +187,6 @@ class _ManageBrandsPageState extends State<ManageBrandsPage> {
 
   @override
   Widget build(BuildContext context) {
-    // where() filters the sample list, the same way it would filter live data.
     final visible = brands.where((brand) {
       final name = '${brand['name']}'.toLowerCase();
       final description = '${brand['description']}'.toLowerCase();
@@ -205,15 +228,14 @@ class _ManageBrandsPageState extends State<ManageBrandsPage> {
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        // The list is given, so the new brand is added to it.
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => AddBrandPage(items: brands),
                           ),
-                        ).then((changed) {
+                        ).then((changed) async {
                           if (changed == true) {
-                            setState(() {});
+                            await _loadBrands();
                           }
                         });
                       },
@@ -264,3 +286,34 @@ class _ManageBrandsPageState extends State<ManageBrandsPage> {
     );
   }
 }
+
+// Scaffold
+// ├── AppBar
+// │   └── Text ('Brands')
+// └── body: SafeArea
+//     └── Column
+//         ├── Padding
+//         │   └── Column
+//         │       ├── TextField (Search bar)
+//         │       │   └── prefixIcon: Icon (search)
+//         │       ├── SizedBox
+//         │       └── ElevatedButton.icon
+//         │           ├── Icon (add)
+//         │           └── Text ('Add Brand')
+//         ├── SizedBox
+//         └── Expanded
+//             └── ListView.builder
+//                 └── Container (Brand Card)
+//                     └── Row
+//                         ├── ClipRRect
+//                         │   └── Image.asset (Brand logo)
+//                         ├── SizedBox
+//                         ├── Expanded
+//                         │   └── Column
+//                         │       ├── Text (Brand name)
+//                         │       ├── SizedBox
+//                         │       └── Text (Description)
+//                         ├── IconButton
+//                         │   └── Icon (edit)
+//                         └── IconButton
+//                             └── Icon (delete)

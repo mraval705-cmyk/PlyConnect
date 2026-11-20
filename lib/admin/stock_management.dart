@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../components/admin/touch_slider.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import '../services/product_service.dart';
 
 class StockManagementPage extends StatefulWidget {
   const StockManagementPage({super.key});
@@ -16,11 +17,45 @@ class _StockManagementPageState extends State<StockManagementPage> {
   // The bar decides how low the stock has to be before it is called low.
   double lowLimit = 20;
 
-  // A working copy of the sample list, so the count can be changed while the
-  // app is running.
+  // A working copy of the stock list.
   final List<Map<String, dynamic>> items = List<Map<String, dynamic>>.from(
     SampleData.stock,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStock();
+  }
+
+  Future<void> _loadStock() async {
+    try {
+      final list = await ProductService.getProducts();
+      if (list.isNotEmpty && mounted) {
+        setState(() {
+          items.clear();
+          for (final p in list) {
+            final stockCount = (p['stock'] is num) ? (p['stock'] as num).toInt() : 50;
+            items.add({
+              'id': p['id'],
+              'name': p['name'],
+              'brand': p['brand'] ?? '',
+              'thickness': p['thickness'] ?? '18mm',
+              'stock': stockCount,
+              'unit': 'sheets',
+              'status': stockCount == 0
+                  ? 'Out of Stock'
+                  : (stockCount < lowLimit ? 'Low Stock' : 'In Stock'),
+              'threshold': 20,
+              'image': p['image'] ?? 'assets/images/club_prime.png',
+            });
+          }
+        });
+      }
+    } catch (e) {
+      debugPrint('Load stock error: $e');
+    }
+  }
 
   void showMessage(String message) {
     ScaffoldMessenger.of(
@@ -81,6 +116,10 @@ class _StockManagementPageState extends State<StockManagementPage> {
                   refreshStatus(item);
                 });
 
+                ProductService.updateStock('${item['id']}', value).catchError((e) {
+                  debugPrint('Firestore update stock error: $e');
+                });
+
                 Navigator.pop(dialogContext);
                 showMessage('${item['name']} now has $value sheets.');
               },
@@ -96,8 +135,13 @@ class _StockManagementPageState extends State<StockManagementPage> {
   void changeBy(Map<String, dynamic> item, int step) {
     setState(() {
       final value = (item['stock'] as int) + step;
-      item['stock'] = value < 0 ? 0 : value;
+      final finalVal = value < 0 ? 0 : value;
+      item['stock'] = finalVal;
       refreshStatus(item);
+
+      ProductService.updateStock('${item['id']}', finalVal).catchError((e) {
+        debugPrint('Firestore update stock error: $e');
+      });
     });
   }
 
@@ -160,7 +204,7 @@ class _StockManagementPageState extends State<StockManagementPage> {
               ),
               const Spacer(),
               Text(
-                '${item['unit']}',
+                '${item['unit'] ?? 'sheets'}',
                 style: const TextStyle(
                   fontSize: 12,
                   color: ColorResources.lightText,
@@ -251,7 +295,7 @@ class _StockManagementPageState extends State<StockManagementPage> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${item['stock']} ${item['unit']}',
+                      '${item['stock']} ${item['unit'] ?? 'sheets'}',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         color: ColorResources.primary,
@@ -374,7 +418,6 @@ class _StockManagementPageState extends State<StockManagementPage> {
 
   @override
   Widget build(BuildContext context) {
-    // where() filters the sample list, the same way it would filter live data.
     final visible = items.where((item) {
       final name = '${item['name']}'.toLowerCase();
       final brand = '${item['brand']}'.toLowerCase();
@@ -438,3 +481,45 @@ class _StockManagementPageState extends State<StockManagementPage> {
     );
   }
 }
+
+// Scaffold
+// ├── AppBar
+// │   └── Text ('Stock Management')
+// └── body: SafeArea
+//     └── Column
+//         ├── Padding
+//         │   └── Column
+//         │       ├── TextField (Search bar)
+//         │       ├── SizedBox
+//         │       └── Container (Slider Box)
+//         │           └── Column
+//         │               ├── Row
+//         │               │   ├── Text ('Low stock alert')
+//         │               │   └── Text ('threshold value')
+//         │               ├── SizedBox
+//         │               └── TouchSlider (Custom threshold slider)
+//         ├── SizedBox
+//         └── Expanded
+//             └── ListView.builder
+//                 └── Container (Stock Card)
+//                     └── Column
+//                         ├── Row
+//                         │   ├── Container -> Text (ID)
+//                         │   ├── SizedBox
+//                         │   ├── Expanded -> Text (Product name)
+//                         │   └── Container -> Text (Stock status)
+//                         ├── SizedBox
+//                         ├── ClipRRect
+//                         │   └── LinearProgressIndicator (Stock bar)
+//                         ├── SizedBox
+//                         ├── Row
+//                         │   ├── Text (Count)
+//                         │   ├── Spacer
+//                         │   └── Text ('sheets in warehouse')
+//                         ├── Divider
+//                         └── Row
+//                             ├── OutlinedButton ('-10')
+//                             ├── SizedBox
+//                             ├── ElevatedButton ('+10')
+//                             ├── SizedBox
+//                             └── OutlinedButton ('Type a new count')

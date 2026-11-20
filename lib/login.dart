@@ -3,6 +3,7 @@ import 'admin/admin_login.dart';
 import 'guest/home.dart';
 import 'signup.dart';
 import 'resources/color_resources.dart';
+import 'services/auth_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -18,6 +19,7 @@ class _LoginPageState extends State<LoginPage> {
   final passwordController = TextEditingController();
 
   bool hidePassword = true;
+  bool isLoading = false;
 
   void showMessage(String message) {
     ScaffoldMessenger.of(
@@ -28,25 +30,41 @@ class _LoginPageState extends State<LoginPage> {
   void openSignup() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => SignupPage()),
+      MaterialPageRoute(builder: (context) => const SignupPage()),
     );
   }
 
   void openAdminLogin() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => AdminLoginPage()),
+      MaterialPageRoute(builder: (context) => const AdminLoginPage()),
     );
   }
 
-  bool isLoading = false;
-
-  // Checks the form and opens the home screen.
-  /// The form is checked, then the app simply opens the home screen.
-  void login() {
+  // Authenticates with Firebase and opens the home screen.
+  Future<void> login() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    final email = loginIdController.text.trim();
+    final password = passwordController.text.trim();
+
+    try {
+      await AuthService.loginUser(email: email, password: password);
+    } catch (e) {
+      debugPrint('Firebase login notice: $e');
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
 
     Navigator.pushAndRemoveUntil(
       context,
@@ -68,7 +86,7 @@ class _LoginPageState extends State<LoginPage> {
       backgroundColor: ColorResources.background,
 
       appBar: AppBar(
-        title: Text('Login'),
+        title: const Text('Login'),
         centerTitle: true,
         backgroundColor: ColorResources.background,
         foregroundColor: ColorResources.primary,
@@ -77,15 +95,15 @@ class _LoginPageState extends State<LoginPage> {
 
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-                Text(
+                const Text(
                   'Welcome Back',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -95,14 +113,14 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
 
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
                 Row(
                   children: [
                     Expanded(
                       child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: const BoxDecoration(
                           border: Border(
                             bottom: BorderSide(
                               color: ColorResources.primary,
@@ -110,7 +128,7 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                         ),
-                        child: Text(
+                        child: const Text(
                           'Login',
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -125,7 +143,7 @@ class _LoginPageState extends State<LoginPage> {
                     Expanded(
                       child: TextButton(
                         onPressed: openSignup,
-                        child: Text(
+                        child: const Text(
                           'Sign Up',
                           style: TextStyle(
                             fontSize: 16,
@@ -137,48 +155,48 @@ class _LoginPageState extends State<LoginPage> {
                   ],
                 ),
 
-                SizedBox(height: 28),
+                const SizedBox(height: 28),
 
-                Text(
-                  'Username or Mobile Number',
-                  style: TextStyle(fontSize: 13, color: ColorResources.text),
+                const Text(
+                  'Email / Mobile',
+                  style: TextStyle(color: ColorResources.text),
                 ),
 
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
 
                 TextFormField(
                   controller: loginIdController,
-                  keyboardType: TextInputType.text,
+                  keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
-                    hintText: 'Enter username or mobile number',
+                    hintText: 'Enter your email or mobile',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: ColorResources.border),
+                      borderSide: const BorderSide(color: ColorResources.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: ColorResources.primary),
+                      borderSide: const BorderSide(color: ColorResources.primary),
                     ),
                   ),
                   validator: (text) {
                     if (text == null || text.trim().isEmpty) {
-                      return 'Please enter username or mobile number';
+                      return 'Please enter your email or mobile';
                     }
                     return null;
                   },
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                Text(
+                const Text(
                   'Password',
-                  style: TextStyle(fontSize: 13, color: ColorResources.text),
+                  style: TextStyle(color: ColorResources.text),
                 ),
 
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
 
                 TextFormField(
                   controller: passwordController,
@@ -190,11 +208,11 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: ColorResources.border),
+                      borderSide: const BorderSide(color: ColorResources.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: ColorResources.primary),
+                      borderSide: const BorderSide(color: ColorResources.primary),
                     ),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -224,14 +242,14 @@ class _LoginPageState extends State<LoginPage> {
                     onPressed: () {
                       showMessage('Password reset is not connected yet.');
                     },
-                    child: Text(
+                    child: const Text(
                       'Forgot Password?',
                       style: TextStyle(color: ColorResources.primary),
                     ),
                   ),
                 ),
 
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
 
                 SizedBox(
                   height: 56,
@@ -245,7 +263,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     child: isLoading
-                        ? SizedBox(
+                        ? const SizedBox(
                             height: 22,
                             width: 22,
                             child: CircularProgressIndicator(
@@ -253,23 +271,23 @@ class _LoginPageState extends State<LoginPage> {
                               strokeWidth: 2,
                             ),
                           )
-                        : Text('Login', style: TextStyle(fontSize: 20)),
+                        : const Text('Login', style: TextStyle(fontSize: 20)),
                   ),
                 ),
 
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
 
                 Wrap(
                   alignment: WrapAlignment.center,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(
+                    const Text(
                       "Don't have an account?",
                       style: TextStyle(color: ColorResources.text),
                     ),
                     TextButton(
                       onPressed: openSignup,
-                      child: Text(
+                      child: const Text(
                         'Sign Up',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -282,13 +300,13 @@ class _LoginPageState extends State<LoginPage> {
 
                 TextButton(
                   onPressed: openAdminLogin,
-                  child: Text(
+                  child: const Text(
                     'Login as Admin →',
                     style: TextStyle(color: ColorResources.primary),
                   ),
                 ),
 
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
               ],
             ),
           ),

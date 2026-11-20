@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'guest/welcome.dart';
 import 'resources/color_resources.dart';
+import 'services/firebase_service.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -13,9 +14,22 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
+    _initializeApp();
+  }
 
-    // After a short wait the app moves to the Welcome screen.
-    Future.delayed(const Duration(seconds: 3), () {
+  Future<void> _initializeApp() async {
+    try {
+      await FirebaseService.seedInitialDataIfEmpty();
+      await FirebaseService.syncAllFromFirestore();
+    } catch (e) {
+      debugPrint('Seed check error: $e');
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    Future.delayed(const Duration(seconds: 2), () {
       if (!mounted) {
         return;
       }
@@ -23,7 +37,7 @@ class _SplashPageState extends State<SplashPage> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => WelcomePage(),
+          builder: (context) => const WelcomePage(),
         ),
       );
     });
@@ -44,10 +58,8 @@ class _SplashPageState extends State<SplashPage> {
                 height: 180,
                 fit: BoxFit.contain,
               ),
-
-              SizedBox(height: 24),
-
-              Text(
+              const SizedBox(height: 24),
+              const Text(
                 'PlyConnect',
                 style: TextStyle(
                   fontSize: 32,
@@ -55,20 +67,16 @@ class _SplashPageState extends State<SplashPage> {
                   color: ColorResources.primary,
                 ),
               ),
-
-              SizedBox(height: 8),
-
-              Text(
+              const SizedBox(height: 8),
+              const Text(
                 'Quality plywood from trusted brands',
                 style: TextStyle(
                   fontSize: 14,
                   color: ColorResources.text,
                 ),
               ),
-
-              SizedBox(height: 48),
-
-              SizedBox(
+              const SizedBox(height: 48),
+              const SizedBox(
                 width: 32,
                 height: 32,
                 child: CircularProgressIndicator(

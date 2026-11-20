@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../components/admin/loading_ring.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import '../services/firebase_service.dart';
 import 'customer_details.dart';
 
 class ManageCustomersPage extends StatefulWidget {
@@ -29,7 +30,7 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
     return name[0].toUpperCase();
   }
 
-  /// How many sample orders belong to this customer, worked out with where.
+  /// How many orders belong to this customer, worked out with where.
   int orderCountOf(String userId) {
     return SampleData.orders.where((order) {
       return order['userId'] == userId;
@@ -42,17 +43,24 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// The pending load. It is kept in a field because build() runs many times,
-  /// and a new future on every build would keep the screen loading forever.
   Future<List<Map<String, dynamic>>>? data;
 
-  /// Pretends the list is being fetched, the way a real database call would
-  /// take a moment. Later the same function will hold a Firestore query.
-  Future<List<Map<String, dynamic>>> loadCustomers() {
-    return Future<List<Map<String, dynamic>>>.delayed(
-      const Duration(milliseconds: 400),
-      () => customers,
-    );
+  /// Fetches customers from Cloud Firestore with fallback to local sample data.
+  Future<List<Map<String, dynamic>>> loadCustomers() async {
+    try {
+      final snap = await FirebaseService.db.collection('users').get();
+      if (snap.docs.isNotEmpty) {
+        customers.clear();
+        for (final doc in snap.docs) {
+          final d = Map<String, dynamic>.from(doc.data());
+          d['id'] = d['id'] ?? doc.id;
+          customers.add(d);
+        }
+      }
+    } catch (e) {
+      debugPrint('Firestore customer query error: $e');
+    }
+    return customers;
   }
 
   /// Called by RefreshIndicator when the list is pulled down.
@@ -185,7 +193,6 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
 
   @override
   Widget build(BuildContext context) {
-    // where() filters the sample list, the same way it would filter live data.
     final visible = customers.where((customer) {
       final name = '${customer['name']}'.toLowerCase();
       final email = '${customer['email']}'.toLowerCase();
@@ -262,20 +269,13 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
             const SizedBox(height: 16),
 
             Expanded(
-              // FutureBuilder waits for the list before showing it. The data
-              // is already there, so the wait is only a short moment to show
-              // the loading ring, the same way live data would behave.
               child: FutureBuilder<List<Map<String, dynamic>>>(
                 future: data,
                 builder: (context, snapshot) {
-                  // While the data is coming, the ring keeps turning.
                   if (snapshot.connectionState != ConnectionState.done) {
                     return const Center(child: LoadingRing());
                   }
 
-                  // The list that came from the load is only used as the
-                  // source, the cards are always built from the filtered
-                  // list, so the search really hides the other customers.
                   final list = snapshot.data ?? customers;
                   final cards = visible.isEmpty
                       ? const [
@@ -301,7 +301,6 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
                   return RefreshIndicator(
                     onRefresh: reload,
                     color: ColorResources.primary,
-                    // Pulling the list down runs the same load again.
                     child: ListView(
                       padding: const EdgeInsets.all(16),
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -317,3 +316,39 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
     );
   }
 }
+
+// Scaffold
+// ├── AppBar
+// │   └── Text ('Manage Customers')
+// └── body: SafeArea
+//     └── Column
+//         ├── Padding
+//         │   └── Column
+//         │       ├── Container (Summary Metric Card)
+//         │       │   └── Row
+//         │       │       ├── Icon (people)
+//         │       │       └── Column
+//         │       │           ├── Text ('CUSTOMERS')
+//         │       │           └── Text (Total count)
+//         │       ├── SizedBox
+//         │       └── TextField (Search customer)
+//         ├── SizedBox
+//         └── Expanded
+//             └── FutureBuilder
+//                 └── RefreshIndicator
+//                     └── ListView.builder
+//                         └── InkWell
+//                             └── Container (Customer Card)
+//                                 └── Row
+//                                     ├── Container (Initial Avatar)
+//                                     │   └── Text (Letter)
+//                                     ├── SizedBox
+//                                     ├── Expanded
+//                                     │   └── Column
+//                                     │       ├── Text (Customer name)
+//                                     │       ├── Text (Email)
+//                                     │       └── Text (Mobile)
+//                                     ├── Container (Order count badge)
+//                                     │   └── Text ('X orders')
+//                                     └── IconButton
+//                                         └── Icon (phone)

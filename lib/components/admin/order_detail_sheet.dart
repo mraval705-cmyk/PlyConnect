@@ -125,3 +125,20 @@ class OrderDetailSheet extends StatelessWidget {
     );
   }
 }
+
+// DraggableScrollableSheet
+// └── ListView
+//     ├── Center
+//     │   └── Container (Drag Handle Pill)
+//     ├── SizedBox
+//     ├── Row
+//     │   ├── Text ('Order Details')
+//     │   ├── Spacer
+//     │   └── IconButton
+//     │       └── Icon (close)
+//     ├── SizedBox
+//     └── Container
+//         └── Table (Order Metadata Table)
+//             └── TableRow (x9):
+//                 ├── Padding -> Text (Key, e.g. Customer Name)
+//                 └── Padding -> Text (Value)

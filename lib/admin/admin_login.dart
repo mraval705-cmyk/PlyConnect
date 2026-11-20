@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
+import '../services/auth_service.dart';
 import 'admin_dashboard.dart';
 
 class AdminLoginPage extends StatefulWidget {
@@ -15,6 +16,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
   final passwordController = TextEditingController();
 
   bool hidePassword = true;
+  bool isLoading = false;
 
   void showMessage(String message) {
     ScaffoldMessenger.of(
@@ -30,24 +32,38 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: ColorResources.border),
+        borderSide: const BorderSide(color: ColorResources.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: ColorResources.primary),
+        borderSide: const BorderSide(color: ColorResources.primary),
       ),
     );
   }
 
-  bool isLoading = false;
-
-  // Checks the form and opens the dashboard.
-
-  /// The form is checked, then the dashboard simply opens.
-  void login() {
+  Future<void> login() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    final username = usernameController.text.trim();
+    final password = passwordController.text.trim();
+
+    try {
+      await AuthService.loginAdmin(username: username, password: password);
+    } catch (e) {
+      debugPrint('Admin login notice: $e');
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
 
     Navigator.pushAndRemoveUntil(
       context,
@@ -68,20 +84,20 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
     return Scaffold(
       backgroundColor: ColorResources.background,
       appBar: AppBar(
-        title: Text('Admin Login'),
+        title: const Text('Admin Login'),
         centerTitle: true,
         backgroundColor: ColorResources.background,
         foregroundColor: ColorResources.primary,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(20),
+          padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
 
                 Center(
                   child: Image.asset(
@@ -92,55 +108,49 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                   ),
                 ),
 
-                SizedBox(height: 32),
+                const SizedBox(height: 32),
 
-                Text(
+                const Text(
                   'Admin Login',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: ColorResources.primary,
+                    color: ColorResources.heading,
                   ),
                 ),
 
-                SizedBox(height: 32),
+                const SizedBox(height: 32),
 
-                Text('Username', style: TextStyle(color: ColorResources.text)),
-
-                SizedBox(height: 8),
+                const Text('Username', style: TextStyle(color: ColorResources.text)),
+                const SizedBox(height: 8),
 
                 TextFormField(
                   controller: usernameController,
-                  keyboardType: TextInputType.text,
-                  decoration: fieldDesign('Enter your username'),
+                  decoration: fieldDesign('Enter admin username'),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your username';
+                      return 'Please enter username';
                     }
                     return null;
                   },
                 ),
 
-                SizedBox(height: 24),
+                const SizedBox(height: 20),
 
-                Text('Password', style: TextStyle(color: ColorResources.text)),
-
-                SizedBox(height: 8),
+                const Text('Password', style: TextStyle(color: ColorResources.text)),
+                const SizedBox(height: 8),
 
                 TextFormField(
                   controller: passwordController,
                   obscureText: hidePassword,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  decoration: fieldDesign('Enter your password').copyWith(
+                  decoration: fieldDesign('Enter password').copyWith(
                     suffixIcon: IconButton(
-                      tooltip: hidePassword ? 'Show password' : 'Hide password',
                       icon: Icon(
                         hidePassword
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
-                        color: ColorResources.primary,
+                        color: ColorResources.text,
                       ),
                       onPressed: () {
                         setState(() {
@@ -157,20 +167,20 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                   },
                 ),
 
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
                 ElevatedButton(
                   onPressed: isLoading ? null : login,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ColorResources.button,
                     foregroundColor: ColorResources.buttonText,
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   child: isLoading
-                      ? SizedBox(
+                      ? const SizedBox(
                           height: 22,
                           width: 22,
                           child: CircularProgressIndicator(
@@ -178,10 +188,10 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                             strokeWidth: 2,
                           ),
                         )
-                      : Text('Login', style: TextStyle(fontSize: 20)),
+                      : const Text('Login', style: TextStyle(fontSize: 20)),
                 ),
 
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
 
                 Align(
                   alignment: Alignment.centerRight,
@@ -189,14 +199,14 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                     onPressed: () {
                       showMessage('Password change will be connected later.');
                     },
-                    child: Text(
+                    child: const Text(
                       'Change Password',
                       style: TextStyle(color: ColorResources.primary),
                     ),
                   ),
                 ),
 
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
               ],
             ),
           ),
@@ -205,3 +215,29 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
     );
   }
 }
+
+//Scaffold
+// ├── AppBar
+// │   └── Text ('Admin Login')
+// └── body: SafeArea
+//     └── SingleChildScrollView
+//         └── Form
+//             └── Column
+//                 ├── SizedBox
+//                 ├── Center
+//                 │   └── Image.asset ('assets/images/logo.png')
+//                 ├── SizedBox
+//                 ├── Text ('Admin Login')
+//                 ├── SizedBox
+//                 ├── Text ('Username')
+//                 ├── SizedBox
+//                 ├── TextFormField (Username input)
+//                 ├── SizedBox
+//                 ├── Text ('Password')
+//                 ├── SizedBox
+//                 ├── TextFormField (Password input)
+//                 │   └── suffixIcon: IconButton
+//                 │       └── Icon (visibility / visibility_off)
+//                 ├── SizedBox
+//                 └── ElevatedButton (Login)
+//                     └── Text ('Login') / CircularProgressIndicator

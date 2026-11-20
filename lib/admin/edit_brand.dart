@@ -14,3 +14,55 @@ class EditBrandPage extends StatelessWidget {
     return BrandForm(isEditing: true, items: items, editIndex: index);
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Scaffold
+// ├── AppBar
+// │   └── Text ('Add Brand' / 'Edit Brand')
+// └── body: SafeArea
+//     └── SingleChildScrollView
+//         └── Form
+//             └── Column
+//                 ├── Text ('BRAND LOGO' / 'BRAND MEDIA')
+//                 ├── SizedBox
+//                 ├── Container (Logo Card)
+//                 │   └── Column
+//                 │       ├── ClipRRect -> Image.asset (Edit mode)
+//                 │       │   OR Icon (add_a_photo) (Add mode)
+//                 │       ├── SizedBox
+//                 │       ├── Text ('Upload Brand Logo')
+//                 │       ├── SizedBox
+//                 │       └── TextButton ('Choose File' / 'Change Image')
+//                 ├── SizedBox
+//                 ├── Text ('BRAND NAME')
+//                 ├── SizedBox
+//                 ├── TextFormField (Brand Name)
+//                 ├── SizedBox
+//                 ├── Text ('SHORT DESCRIPTION')
+//                 ├── SizedBox
+//                 ├── TextFormField (Description)
+//                 ├── SizedBox
+//                 └── ElevatedButton ('Save Brand' / 'Update Brand')

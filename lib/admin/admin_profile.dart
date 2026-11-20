@@ -356,3 +356,41 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     );
   }
 }
+
+// Scaffold
+// ├── AppBar
+// │   └── Text ('Admin Profile')
+// └── body: SafeArea
+//     └── SingleChildScrollView
+//         └── Column
+//             ├── Center
+//             │   └── ClipOval
+//             │       └── Image.asset (Profile photo)
+//             ├── SizedBox
+//             ├── Center
+//             │   └── Text (Admin Name)
+//             ├── SizedBox
+//             ├── Center
+//             │   └── Container
+//             │       └── Text ('SHOP ADMINISTRATOR')
+//             ├── SizedBox
+//             ├── Container (Personal Information Card)
+//             │   └── Column
+//             │       ├── Row
+//             │       │   ├── Text ('Personal Information')
+//             │       │   └── TextButton ('Edit Profile')
+//             │       ├── Divider
+//             │       ├── Padding -> Text ('Full Name') + Text
+//             │       ├── Padding -> Text ('Email') + Text
+//             │       └── Padding -> Text ('Mobile') + Text
+//             ├── SizedBox
+//             └── Container (Shortcut Navigation Menu)
+//                 └── Column
+//                     ├── ListTile (Manage Products)
+//                     ├── Divider
+//                     ├── ListTile (Orders)
+//                     ├── Divider
+//                     ├── ListTile (Sales Reports)
+//                     ├── Divider
+//                     ├── ListTile (Change Password)
+//                     └── ListTile (Logout)

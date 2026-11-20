@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import '../services/category_service.dart';
 import 'add_category.dart';
 import 'edit_category.dart';
 
@@ -14,11 +15,29 @@ class ManageCategoriesPage extends StatefulWidget {
 class _ManageCategoriesPageState extends State<ManageCategoriesPage> {
   String search = '';
 
-  // A working copy of the sample list, so removing a category keeps the
-  // change for the rest of the session.
   final List<Map<String, dynamic>> categories = List<Map<String, dynamic>>.from(
     SampleData.categories,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final list = await CategoryService.getCategories();
+      if (list.isNotEmpty && mounted) {
+        setState(() {
+          categories.clear();
+          categories.addAll(list);
+        });
+      }
+    } catch (e) {
+      debugPrint('Load categories error: $e');
+    }
+  }
 
   void showMessage(String message) {
     ScaffoldMessenger.of(
@@ -61,6 +80,11 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage> {
       setState(() {
         categories.removeWhere((item) => item['id'] == id);
       });
+
+      CategoryService.deleteCategory(id).catchError((e) {
+        debugPrint('Firestore delete category error: $e');
+      });
+      SampleData.categories.removeWhere((item) => item['id'] == id);
 
       showMessage('Category removed.');
     });
@@ -112,9 +136,9 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage> {
                     index: categories.indexOf(category),
                   ),
                 ),
-              ).then((changed) {
+              ).then((changed) async {
                 if (changed == true) {
-                  setState(() {});
+                  await _loadCategories();
                 }
               });
             },
@@ -139,7 +163,6 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage> {
 
   @override
   Widget build(BuildContext context) {
-    // where() filters the sample list, the same way it would filter live data.
     final visible = categories.where((category) {
       final name = '${category['name']}'.toLowerCase();
       final description = '${category['description']}'.toLowerCase();
@@ -187,9 +210,9 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage> {
                             builder: (context) =>
                                 AddCategoryPage(items: categories),
                           ),
-                        ).then((changed) {
+                        ).then((changed) async {
                           if (changed == true) {
-                            setState(() {});
+                            await _loadCategories();
                           }
                         });
                       },
@@ -240,3 +263,31 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage> {
     );
   }
 }
+
+// Scaffold
+// ├── AppBar
+// │   └── Text ('Categories')
+// └── body: SafeArea
+//     └── Column
+//         ├── Padding
+//         │   └── Column
+//         │       ├── TextField (Search bar)
+//         │       │   └── prefixIcon: Icon (search)
+//         │       ├── SizedBox
+//         │       └── ElevatedButton.icon
+//         │           ├── Icon (add)
+//         │           └── Text ('Add Category')
+//         ├── SizedBox
+//         └── Expanded
+//             └── ListView.builder
+//                 └── Container (Category Card)
+//                     └── Row
+//                         ├── Expanded
+//                         │   └── Column
+//                         │       ├── Text (Category name)
+//                         │       ├── SizedBox
+//                         │       └── Text (Description)
+//                         ├── IconButton
+//                         │   └── Icon (edit)
+//                         └── IconButton
+//                             └── Icon (delete)

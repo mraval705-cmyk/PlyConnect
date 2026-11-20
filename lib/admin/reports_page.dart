@@ -549,3 +549,52 @@ class _ReportsPageState extends State<ReportsPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+
+// Scaffold
+// ├── AppBar
+// │   └── Text ('Sales Report')
+// └── body: ListView
+//     ├── Container (Gradient Hero Card)
+//     │   └── Column
+//     │       ├── Text ('TOTAL REVENUE')
+//     │       ├── SizedBox
+//     │       ├── Text ('₹Revenue')
+//     │       ├── SizedBox
+//     │       └── Text ('from X orders')
+//     ├── SizedBox
+//     ├── Row (Mini Stats)
+//     │   ├── Expanded -> Container (Total Orders count)
+//     │   └── Expanded -> Container (Delivered count)
+//     ├── SizedBox
+//     ├── Container (Date Range Filter Card)
+//     │   └── Column
+//     │       ├── SwitchListTile ('All dates')
+//     │       ├── Divider
+//     │       └── Row
+//     │           ├── Expanded -> OutlinedButton ('From Date')
+//     │           └── Expanded -> OutlinedButton ('To Date')
+//     ├── SizedBox
+//     ├── Container (Delivered Share Card)
+//     │   └── Column
+//     │       ├── Text ('Delivered share')
+//     │       ├── SizedBox
+//     │       ├── Container (Static Progress Bar)
+//     │       │   └── FractionallySizedBox
+//     │       │       └── Container (Fill color)
+//     │       ├── SizedBox
+//     │       └── Text ('% delivered')
+//     ├── SizedBox
+//     ├── Container (Revenue by Brand breakdown)
+//     │   └── Column
+//     │       └── Row (Brand name + LinearProgressIndicator + Percentage)
+//     └── Container (Biggest Orders ranking)
+//         └── Column
+//             └── Container (Order rank row)

@@ -198,3 +198,25 @@ class AdminDashboardPage extends StatelessWidget {
     );
   }
 }
+
+
+// Scaffold
+// ├── AppBar
+// │   ├── Text ('Admin Dashboard')
+// │   └── actions:
+// │       └── IconButton
+// │           └── Icon (account_circle_outlined)
+// └── body: SafeArea
+//     └── ListView
+//         ├── SizedBox
+//         ├── Text ('Welcome, Admin')
+//         ├── SizedBox
+//         ├── Text ('Manage your plywood store operations')
+//         ├── SizedBox
+//         └── Menu Cards (x8):
+//             └── Container
+//                 └── ListTile
+//                     ├── leading: Container
+//                     │   └── Icon (Section icon)
+//                     ├── title: Text (Section title)
+//                     └── trailing: Icon (chevron_right)

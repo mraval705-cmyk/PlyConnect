@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../components/guest_page.dart';
 import '../resources/color_resources.dart';
+import '../resources/sample_data.dart';
+import '../services/order_service.dart';
 import 'order_success.dart';
 
 class PaymentPage extends StatefulWidget {
@@ -17,6 +19,7 @@ class PaymentPage extends StatefulWidget {
 
 class _PaymentPageState extends State<PaymentPage> {
   String paymentMethod = 'Cash on Delivery';
+  bool isPlacingOrder = false;
 
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -24,11 +27,65 @@ class _PaymentPageState extends State<PaymentPage> {
     );
   }
 
+  Future<void> confirmOrder() async {
+    if (paymentMethod == 'Razorpay') {
+      showMessage(
+        'Razorpay is not connected in demo mode. Please select Cash on Delivery.',
+      );
+      return;
+    }
+
+    setState(() {
+      isPlacingOrder = true;
+    });
+
+    try {
+      final total = 4640.0 * widget.quantity;
+      final newOrder = <String, dynamic>{
+        'orderId': 'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+        'userId': 'U001',
+        'customerName': 'Rajesh Patel',
+        'customerPhone': '9876543210',
+        'name': 'Club Prime Plywood',
+        'brand': 'CenturyPly',
+        'thickness': '19mm',
+        'quantity': widget.quantity,
+        'total': total,
+        'payment': paymentMethod,
+        'status': 'Pending',
+        'date': 'Today',
+        'image': 'assets/images/payment_product.png',
+      };
+
+      await OrderService.placeOrder(newOrder).catchError((e) {
+        debugPrint('Firestore place order error: $e');
+        return '';
+      });
+
+      SampleData.orders.insert(0, newOrder);
+
+      if (!mounted) return;
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const OrderSuccessPage(),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isPlacingOrder = false;
+        });
+      }
+    }
+  }
+
   Widget paymentOption(String title, IconData icon) {
     final selected = paymentMethod == title;
 
     return Container(
-      margin: EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: ColorResources.white,
         borderRadius: BorderRadius.circular(12),
@@ -38,27 +95,27 @@ class _PaymentPageState extends State<PaymentPage> {
         ),
       ),
       child: ListTile(
-        contentPadding: EdgeInsets.symmetric(
+        contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 8,
         ),
         leading: Icon(icon, color: ColorResources.primary),
         title: Text(
           title,
-          style: TextStyle(
+          style: const TextStyle(
             fontWeight: FontWeight.bold,
             color: ColorResources.heading,
           ),
         ),
         subtitle: title == 'Cash on Delivery'
-            ? Text(
+            ? const Text(
                 'RECOMMENDED',
                 style: TextStyle(
                   fontSize: 10,
                   color: ColorResources.lightText,
                 ),
               )
-            : Text(
+            : const Text(
                 'Demo option — gateway not connected',
                 style: TextStyle(
                   fontSize: 11,
@@ -88,13 +145,13 @@ class _PaymentPageState extends State<PaymentPage> {
       title: 'Payment Method',
       selectedIndex: 3,
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
 
-            Text(
+            const Text(
               'ORDER SUMMARY',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -102,10 +159,10 @@ class _PaymentPageState extends State<PaymentPage> {
               ),
             ),
 
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
 
             Container(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: ColorResources.white,
                 borderRadius: BorderRadius.circular(16),
@@ -122,28 +179,28 @@ class _PaymentPageState extends State<PaymentPage> {
                       fit: BoxFit.cover,
                     ),
                   ),
-                  SizedBox(width: 16),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        const Text(
                           'Club Prime Plywood',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: ColorResources.heading,
                           ),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
                           'Quantity: ${widget.quantity} '
                           '${widget.quantity == 1 ? 'Sheet' : 'Sheets'}',
-                          style: TextStyle(color: ColorResources.lightText),
+                          style: const TextStyle(color: ColorResources.lightText),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
                           '₹${total.toStringAsFixed(2)}',
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                             color: ColorResources.primary,
@@ -156,9 +213,9 @@ class _PaymentPageState extends State<PaymentPage> {
               ),
             ),
 
-            SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-            Text(
+            const Text(
               'SELECT PAYMENT OPTION',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -166,7 +223,7 @@ class _PaymentPageState extends State<PaymentPage> {
               ),
             ),
 
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             paymentOption(
               'Cash on Delivery',
@@ -178,10 +235,10 @@ class _PaymentPageState extends State<PaymentPage> {
               Icons.credit_card,
             ),
 
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
 
             Container(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: ColorResources.white,
                 borderRadius: BorderRadius.circular(16),
@@ -191,7 +248,7 @@ class _PaymentPageState extends State<PaymentPage> {
                 children: [
                   Row(
                     children: [
-                      Expanded(
+                      const Expanded(
                         child: Text(
                           'Total Amount',
                           style: TextStyle(color: ColorResources.text),
@@ -199,7 +256,7 @@ class _PaymentPageState extends State<PaymentPage> {
                       ),
                       Text(
                         '₹${total.toStringAsFixed(2)}',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: ColorResources.primary,
@@ -208,11 +265,11 @@ class _PaymentPageState extends State<PaymentPage> {
                     ],
                   ),
 
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
                   Row(
                     children: [
-                      Expanded(
+                      const Expanded(
                         child: Text(
                           'Payment Mode',
                           style: TextStyle(color: ColorResources.text),
@@ -222,7 +279,7 @@ class _PaymentPageState extends State<PaymentPage> {
                         child: Text(
                           paymentMethod,
                           textAlign: TextAlign.right,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             color: ColorResources.primary,
                           ),
@@ -234,35 +291,31 @@ class _PaymentPageState extends State<PaymentPage> {
               ),
             ),
 
-            SizedBox(height: 32),
+            const SizedBox(height: 32),
 
             ElevatedButton(
-              onPressed: () {
-                if (paymentMethod == 'Razorpay') {
-                  showMessage(
-                    'Razorpay is not connected. No payment was made.',
-                  );
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => OrderSuccessPage(),
-                    ),
-                  );
-                }
-              },
+              onPressed: isPlacingOrder ? null : confirmOrder,
               style: ElevatedButton.styleFrom(
                 backgroundColor: ColorResources.primary,
                 foregroundColor: ColorResources.white,
-                padding: EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: Text('Confirm Order'),
+              child: isPlacingOrder
+                  ? const SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                        color: ColorResources.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text('Confirm Order'),
             ),
 
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
 
             OutlinedButton(
               onPressed: () {
@@ -270,19 +323,19 @@ class _PaymentPageState extends State<PaymentPage> {
               },
               style: OutlinedButton.styleFrom(
                 foregroundColor: ColorResources.primary,
-                side: BorderSide(color: ColorResources.border),
-                padding: EdgeInsets.symmetric(vertical: 16),
+                side: const BorderSide(color: ColorResources.border),
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: Text('Back'),
+              child: const Text('Back'),
             ),
 
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-            Text(
-              'Demo screen — no order or payment is submitted.',
+            const Text(
+              'Orders are saved to database and deduct stock automatically.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,

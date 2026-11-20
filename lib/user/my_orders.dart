@@ -3,6 +3,7 @@ import '../components/admin/stat_card.dart';
 import '../components/guest_page.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import '../services/order_service.dart';
 
 class MyOrdersPage extends StatefulWidget {
   const MyOrdersPage({super.key});
@@ -23,9 +24,28 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
     'Delivered',
   ];
 
-  // A working copy of the sample orders.
   final List<Map<String, dynamic>> orders =
       List<Map<String, dynamic>>.from(SampleData.orders);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOrders();
+  }
+
+  Future<void> _loadOrders() async {
+    try {
+      final list = await OrderService.getOrders();
+      if (list.isNotEmpty && mounted) {
+        setState(() {
+          orders.clear();
+          orders.addAll(list);
+        });
+      }
+    } catch (e) {
+      debugPrint('Load my orders error: $e');
+    }
+  }
 
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -141,6 +161,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                     Text(
                       '₹${order['total']}',
                       style: const TextStyle(
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: ColorResources.primary,
                       ),
@@ -158,24 +179,18 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () {
-                    showMessage('Order details will be connected later.');
+                    showMessage('Order tracking will be connected later.');
                   },
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                  ),
-                  child: const Text('View Details'),
+                  child: const Text('Track Order'),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: ElevatedButton(
                   onPressed: () {
-                    showMessage('Invoice generation is not connected yet.');
+                    showMessage('Invoice download will be connected later.');
                   },
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                  ),
-                  child: const Text('View Invoice'),
+                  child: const Text('Download Invoice'),
                 ),
               ),
             ],
@@ -187,20 +202,16 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
 
   @override
   Widget build(BuildContext context) {
-    // where() filters the sample orders, the same way it would filter live
-    // data.
     final visible = orders.where((order) {
       final orderId = '${order['orderId']}'.toLowerCase();
       final status = '${order['status']}';
 
       final matchesSearch = orderId.contains(search);
-      final matchesStatus =
-          selectedStatus == 'All' || status == selectedStatus;
+      final matchesStatus = selectedStatus == 'All' || status == selectedStatus;
 
       return matchesSearch && matchesStatus;
     }).toList();
 
-    // fold() is not needed here, a simple count is enough.
     int countWithStatus(String status) {
       return orders.where((order) {
         return order['status'] == status;

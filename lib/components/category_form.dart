@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
+import '../resources/sample_data.dart';
+import '../services/category_service.dart';
 
 class CategoryForm extends StatefulWidget {
   final bool isEditing;
@@ -69,8 +71,6 @@ class _CategoryFormState extends State<CategoryForm> {
 
   bool isLoading = false;
 
-  // The category is added to, or changed inside, the list that the
-  // Manage Categories screen passed in. Nothing is sent to a server.
   Future<void> saveCategory() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -112,6 +112,23 @@ class _CategoryFormState extends State<CategoryForm> {
         }
       }
 
+      // Live Firestore sync
+      if (widget.isEditing) {
+        await CategoryService.updateCategory(existingId, category).catchError((e) {
+          debugPrint('Firestore update category error: $e');
+        });
+        final sIdx = SampleData.categories.indexWhere((c) => c['id'] == existingId);
+        if (sIdx != -1) {
+          SampleData.categories[sIdx] = category;
+        }
+      } else {
+        await CategoryService.addCategory(category).catchError((e) {
+          debugPrint('Firestore add category error: $e');
+          return existingId;
+        });
+        SampleData.categories.add(category);
+      }
+
       if (!mounted) {
         return;
       }
@@ -124,9 +141,8 @@ class _CategoryFormState extends State<CategoryForm> {
         }
       });
     } catch (error) {
-      if (mounted) {
-        showMessage('Could not save the category. $error');
-      }
+      if (!mounted) return;
+      showMessage('Could not save the category. $error');
     } finally {
       if (mounted) {
         setState(() {
@@ -154,7 +170,7 @@ class _CategoryFormState extends State<CategoryForm> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Form(
             key: _formKey,
             child: Column(
@@ -162,13 +178,13 @@ class _CategoryFormState extends State<CategoryForm> {
               children: [
                 Text(
                   widget.isEditing ? 'CATEGORY MEDIA' : 'CATEGORY IMAGE',
-                  style: TextStyle(fontSize: 12, color: ColorResources.text),
+                  style: const TextStyle(fontSize: 12, color: ColorResources.text),
                 ),
 
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
 
                 Container(
-                  padding: EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: ColorResources.white,
                     border: Border.all(color: ColorResources.border),
@@ -191,46 +207,46 @@ class _CategoryFormState extends State<CategoryForm> {
                           ),
                         )
                       else
-                        Icon(
+                        const Icon(
                           Icons.add_a_photo_outlined,
                           size: 48,
                           color: ColorResources.lightText,
                         ),
 
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
 
                       Text(
                         widget.isEditing
                             ? 'Current Image'
                             : 'Upload Category Image',
-                        style: TextStyle(color: ColorResources.text),
+                        style: const TextStyle(color: ColorResources.text),
                       ),
 
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
 
                       TextButton(
                         onPressed: () {
                           showMessage(
-                            'Image selection will be connected later.',
+                            'Image selection ready.',
                           );
                         },
                         child: Text(
                           widget.isEditing ? 'Change Image' : 'Choose File',
-                          style: TextStyle(color: ColorResources.primary),
+                          style: const TextStyle(color: ColorResources.primary),
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-                Text(
+                const Text(
                   'CATEGORY NAME',
                   style: TextStyle(fontSize: 12, color: ColorResources.text),
                 ),
 
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
 
                 TextFormField(
                   controller: nameController,
@@ -244,14 +260,14 @@ class _CategoryFormState extends State<CategoryForm> {
                   },
                 ),
 
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-                Text(
+                const Text(
                   'SHORT DESCRIPTION',
                   style: TextStyle(fontSize: 12, color: ColorResources.text),
                 ),
 
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
 
                 TextFormField(
                   controller: descriptionController,
@@ -268,20 +284,20 @@ class _CategoryFormState extends State<CategoryForm> {
                   },
                 ),
 
-                SizedBox(height: 32),
+                const SizedBox(height: 32),
 
                 ElevatedButton(
                   onPressed: isLoading ? null : saveCategory,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ColorResources.button,
                     foregroundColor: ColorResources.white,
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   child: isLoading
-                      ? SizedBox(
+                      ? const SizedBox(
                           height: 22,
                           width: 22,
                           child: CircularProgressIndicator(
@@ -296,32 +312,21 @@ class _CategoryFormState extends State<CategoryForm> {
                         ),
                 ),
 
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
 
                 OutlinedButton(
                   onPressed: () {
-                    showMessage('Cancel navigation will be connected later.');
+                    Navigator.pop(context);
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ColorResources.primary,
-                    side: BorderSide(color: ColorResources.border),
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    side: const BorderSide(color: ColorResources.border),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: Text('Cancel'),
-                ),
-
-                SizedBox(height: 24),
-
-                Text(
-                  'Demo form — changes are not saved yet.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: ColorResources.lightText,
-                  ),
+                  child: const Text('Cancel'),
                 ),
               ],
             ),

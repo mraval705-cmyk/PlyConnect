@@ -240,3 +240,43 @@ class _EditAdminProfilePageState extends State<EditAdminProfilePage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+
+// Scaffold
+// ├── AppBar
+// │   └── Text ('Edit Admin Profile')
+// └── body: SafeArea
+//     └── SingleChildScrollView
+//         └── Padding
+//             └── Form
+//                 └── Column
+//                     ├── Center
+//                     │   └── Stack
+//                     │       ├── ClipRRect
+//                     │       │   └── Image.asset (Profile image)
+//                     │       └── Positioned
+//                     │           └── Container
+//                     │               └── IconButton
+//                     │                   └── Icon (camera_alt)
+//                     ├── SizedBox
+//                     ├── TextFormField (Full Name)
+//                     │   └── prefixIcon: Icon (person)
+//                     ├── SizedBox
+//                     ├── TextFormField (Email)
+//                     │   └── prefixIcon: Icon (email)
+//                     ├── SizedBox
+//                     ├── TextFormField (Mobile Number)
+//                     │   └── prefixIcon: Icon (phone)
+//                     ├── SizedBox
+//                     └── Row
+//                         ├── Expanded
+//                         │   └── ElevatedButton ('Save Changes')
+//                         └── Expanded
+//                             └── OutlinedButton ('Cancel')
