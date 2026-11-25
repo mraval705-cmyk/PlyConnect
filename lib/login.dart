@@ -3,6 +3,7 @@ import 'admin/admin_login.dart';
 import 'guest/home.dart';
 import 'signup.dart';
 import 'resources/color_resources.dart';
+import 'resources/sample_data.dart';
 import 'services/auth_service.dart';
 
 class LoginPage extends StatefulWidget {
@@ -58,6 +59,21 @@ class _LoginPageState extends State<LoginPage> {
       await AuthService.loginUser(email: email, password: password);
     } catch (e) {
       debugPrint('Firebase login notice: $e');
+    }
+
+    if (email.isNotEmpty) {
+      SampleData.currentUser['email'] = email;
+      final match = SampleData.customers.firstWhere(
+        (c) => '${c['email']}'.toLowerCase() == email.toLowerCase(),
+        orElse: () => <String, dynamic>{},
+      );
+      if (match.isNotEmpty) {
+        SampleData.updateProfile(
+          name: '${match['name']}',
+          email: '${match['email']}',
+          mobile: '${match['mobile']}',
+        );
+      }
     }
 
     if (!mounted) return;

@@ -71,6 +71,12 @@ class _SignupPageState extends State<SignupPage> {
         'joined': 'Today',
       });
 
+      SampleData.updateProfile(
+        name: name,
+        email: email,
+        mobile: mobile,
+      );
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -83,6 +89,11 @@ class _SignupPageState extends State<SignupPage> {
     } catch (e) {
       debugPrint('Registration notice: $e');
       if (mounted) {
+        SampleData.updateProfile(
+          name: name,
+          email: email,
+          mobile: mobile,
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Account registered! Please log in.'),

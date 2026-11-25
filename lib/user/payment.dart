@@ -30,7 +30,7 @@ class _PaymentPageState extends State<PaymentPage> {
   Future<void> confirmOrder() async {
     if (paymentMethod == 'Razorpay') {
       showMessage(
-        'Razorpay is not connected in demo mode. Please select Cash on Delivery.',
+        'Online Gateway (Razorpay) requires Merchant Key. Please select Cash on Delivery to place demo order.',
       );
       return;
     }
@@ -40,12 +40,20 @@ class _PaymentPageState extends State<PaymentPage> {
     });
 
     try {
+      final customerName =
+          SampleData.nameText.isNotEmpty ? SampleData.nameText : 'Customer';
+      final customerPhone =
+          SampleData.mobileText.isNotEmpty ? SampleData.mobileText : '9876543210';
+      final customerEmail =
+          SampleData.emailText.isNotEmpty ? SampleData.emailText : 'customer@email.com';
+
       final total = 4640.0 * widget.quantity;
       final newOrder = <String, dynamic>{
         'orderId': 'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
         'userId': 'U001',
-        'customerName': 'Rajesh Patel',
-        'customerPhone': '9876543210',
+        'customerName': customerName,
+        'customerPhone': customerPhone,
+        'customerEmail': customerEmail,
         'name': 'Club Prime Plywood',
         'brand': 'CenturyPly',
         'thickness': '19mm',
@@ -109,14 +117,14 @@ class _PaymentPageState extends State<PaymentPage> {
         ),
         subtitle: title == 'Cash on Delivery'
             ? const Text(
-                'RECOMMENDED',
+                'RECOMMENDED (Instant Order & Stock Deduction)',
                 style: TextStyle(
                   fontSize: 10,
                   color: ColorResources.lightText,
                 ),
               )
             : const Text(
-                'Demo option — gateway not connected',
+                'Online Gateway Option',
                 style: TextStyle(
                   fontSize: 11,
                   color: ColorResources.lightText,
