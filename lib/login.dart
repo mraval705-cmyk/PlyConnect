@@ -7,7 +7,9 @@ import 'resources/sample_data.dart';
 import 'services/auth_service.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  final String? initialEmail;
+
+  const LoginPage({super.key, this.initialEmail});
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -21,6 +23,14 @@ class _LoginPageState extends State<LoginPage> {
 
   bool hidePassword = true;
   bool isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialEmail != null && widget.initialEmail!.isNotEmpty) {
+      loginIdController.text = widget.initialEmail!;
+    }
+  }
 
   void showMessage(String message) {
     ScaffoldMessenger.of(
@@ -42,7 +52,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  // Authenticates with Firebase and opens the home screen.
+  // Authenticates credentials against registered users and opens the store home screen.
   Future<void> login() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -56,37 +66,27 @@ class _LoginPageState extends State<LoginPage> {
     final password = passwordController.text.trim();
 
     try {
-      await AuthService.loginUser(email: email, password: password);
-    } catch (e) {
-      debugPrint('Firebase login notice: $e');
-    }
+      final user = await AuthService.loginUser(email: email, password: password);
 
-    if (email.isNotEmpty) {
-      SampleData.currentUser['email'] = email;
-      final match = SampleData.customers.firstWhere(
-        (c) => '${c['email']}'.toLowerCase() == email.toLowerCase(),
-        orElse: () => <String, dynamic>{},
+      if (!mounted) return;
+
+      showMessage('Welcome back, ${user['name'] ?? SampleData.nameText}!');
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => const GuestHomePage()),
+        (route) => false,
       );
-      if (match.isNotEmpty) {
-        SampleData.updateProfile(
-          name: '${match['name']}',
-          email: '${match['email']}',
-          mobile: '${match['mobile']}',
-        );
+    } catch (e) {
+      final errorMsg = e.toString().replaceAll('Exception:', '').trim();
+      showMessage(errorMsg);
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
       }
     }
-
-    if (!mounted) return;
-
-    setState(() {
-      isLoading = false;
-    });
-
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => const GuestHomePage()),
-      (route) => false,
-    );
   }
 
   @override
@@ -256,7 +256,7 @@ class _LoginPageState extends State<LoginPage> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () {
-                      showMessage('Password reset is not connected yet.');
+                      showMessage('Enter the password used during Sign Up.');
                     },
                     child: const Text(
                       'Forgot Password?',

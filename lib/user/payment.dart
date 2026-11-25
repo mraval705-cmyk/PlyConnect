@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../components/guest_page.dart';
+import '../login.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
 import '../services/order_service.dart';
@@ -35,6 +36,47 @@ class _PaymentPageState extends State<PaymentPage> {
       return;
     }
 
+    // If browsing as guest, require customer login before confirming order
+    if (!SampleData.isLoggedIn) {
+      showDialog(
+        context: context,
+        builder: (dialogCtx) {
+          return AlertDialog(
+            backgroundColor: ColorResources.background,
+            title: const Text('Login Required'),
+            content: const Text(
+              'Please log in or create an account with your name and email so your order is saved under your account and you can track it.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogCtx),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(dialogCtx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const LoginPage(),
+                    ),
+                  ).then((_) {
+                    if (mounted) setState(() {});
+                  });
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ColorResources.primary,
+                  foregroundColor: ColorResources.white,
+                ),
+                child: const Text('Login / Sign Up'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+
     setState(() {
       isPlacingOrder = true;
     });
@@ -46,11 +88,13 @@ class _PaymentPageState extends State<PaymentPage> {
           SampleData.mobileText.isNotEmpty ? SampleData.mobileText : '9876543210';
       final customerEmail =
           SampleData.emailText.isNotEmpty ? SampleData.emailText : 'customer@email.com';
+      final customerUid =
+          '${SampleData.currentUser['id'] ?? 'U${DateTime.now().millisecondsSinceEpoch}'}';
 
       final total = 4640.0 * widget.quantity;
       final newOrder = <String, dynamic>{
         'orderId': 'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-        'userId': 'U001',
+        'userId': customerUid,
         'customerName': customerName,
         'customerPhone': customerPhone,
         'customerEmail': customerEmail,
@@ -148,6 +192,9 @@ class _PaymentPageState extends State<PaymentPage> {
   @override
   Widget build(BuildContext context) {
     final total = 4640 * widget.quantity;
+    final customerName = SampleData.isLoggedIn
+        ? SampleData.nameText
+        : 'Guest (Login required to confirm)';
 
     return GuestPage(
       title: 'Payment Method',
@@ -159,12 +206,25 @@ class _PaymentPageState extends State<PaymentPage> {
           children: [
             const SizedBox(height: 12),
 
-            const Text(
-              'ORDER SUMMARY',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: ColorResources.lightText,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'ORDER SUMMARY',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: ColorResources.lightText,
+                  ),
+                ),
+                Text(
+                  customerName,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: ColorResources.primary,
+                  ),
+                ),
+              ],
             ),
 
             const SizedBox(height: 12),

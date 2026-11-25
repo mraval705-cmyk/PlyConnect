@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../login.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import '../services/auth_service.dart';
 import '../services/firebase_service.dart';
 import '../user/my_orders.dart';
 import '../user/my_profile.dart';
@@ -55,11 +56,14 @@ class _GuestHomePageState extends State<GuestHomePage> {
     }
   }
 
-  void openPage(Widget page) {
-    Navigator.push(
+  Future<void> openPage(Widget page) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => page),
     );
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void showMessage(String message) {
@@ -197,7 +201,11 @@ class _GuestHomePageState extends State<GuestHomePage> {
             tooltip: 'Notifications',
             icon: const Icon(Icons.notifications_none),
             onPressed: () {
-              showMessage('Please log in to view notifications.');
+              if (SampleData.isLoggedIn) {
+                showMessage('No unread notifications for ${SampleData.nameText}.');
+              } else {
+                showMessage('Please log in to view notifications.');
+              }
             },
           ),
           IconButton(
@@ -214,30 +222,116 @@ class _GuestHomePageState extends State<GuestHomePage> {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: heading('PlyConnect'),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                decoration: const BoxDecoration(
+                  color: ColorResources.primary,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      backgroundColor: ColorResources.white,
+                      child: Text(
+                        SampleData.isLoggedIn && SampleData.nameText.isNotEmpty
+                            ? SampleData.nameText[0].toUpperCase()
+                            : 'G',
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: ColorResources.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      SampleData.isLoggedIn
+                          ? SampleData.nameText
+                          : 'Welcome, Guest',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: ColorResources.white,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      SampleData.isLoggedIn
+                          ? SampleData.emailText
+                          : 'Browse & shop quality plywood',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: ColorResources.white,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               ListTile(
-                leading: const Icon(Icons.home_outlined),
+                leading: const Icon(Icons.home_outlined, color: ColorResources.primary),
                 title: const Text('Home'),
                 onTap: () {
                   Navigator.pop(context);
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.login),
-                title: const Text('Login / Sign Up'),
+                leading: const Icon(Icons.category_outlined, color: ColorResources.primary),
+                title: const Text('Browse Products'),
                 onTap: () {
                   Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const LoginPage(),
-                    ),
-                  );
+                  openPage(const BrowseProductsPage());
                 },
               ),
+              ListTile(
+                leading: const Icon(Icons.favorite_border, color: ColorResources.primary),
+                title: const Text('Wishlist'),
+                onTap: () {
+                  Navigator.pop(context);
+                  openPage(const WishlistPage());
+                },
+              ),
+              if (SampleData.isLoggedIn) ...[
+                ListTile(
+                  leading: const Icon(Icons.receipt_long_outlined, color: ColorResources.primary),
+                  title: const Text('My Orders'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    openPage(const MyOrdersPage());
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.person_outline, color: ColorResources.primary),
+                  title: const Text('My Profile'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    openPage(const MyProfilePage());
+                  },
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.logout, color: Colors.red),
+                  title: const Text('Logout', style: TextStyle(color: Colors.red)),
+                  onTap: () async {
+                    Navigator.pop(context);
+                    await AuthService.logout();
+                    if (mounted) {
+                      setState(() {});
+                      showMessage('Logged out successfully');
+                    }
+                  },
+                ),
+              ] else ...[
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.login, color: ColorResources.primary),
+                  title: const Text('Login / Sign Up'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    openPage(const LoginPage());
+                  },
+                ),
+              ],
             ],
           ),
         ),

@@ -30,10 +30,23 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
     return name[0].toUpperCase();
   }
 
-  /// How many orders belong to this customer, worked out with where.
-  int orderCountOf(String userId) {
+  /// Calculates real order count for this customer by matching ID, email, phone, or name.
+  int orderCountOf(Map<String, dynamic> customer) {
+    final uid = '${customer['id'] ?? ''}'.toLowerCase();
+    final email = '${customer['email'] ?? ''}'.toLowerCase();
+    final mobile = '${customer['mobile'] ?? ''}';
+    final name = '${customer['name'] ?? ''}'.toLowerCase();
+
     return SampleData.orders.where((order) {
-      return order['userId'] == userId;
+      final oUid = '${order['userId'] ?? ''}'.toLowerCase();
+      final oEmail = '${order['customerEmail'] ?? ''}'.toLowerCase();
+      final oPhone = '${order['customerPhone'] ?? ''}';
+      final oName = '${order['customerName'] ?? ''}'.toLowerCase();
+
+      return (uid.isNotEmpty && oUid == uid) ||
+          (email.isNotEmpty && oEmail == email) ||
+          (mobile.isNotEmpty && oPhone == mobile) ||
+          (name.isNotEmpty && oName == name);
     }).length;
   }
 
@@ -45,25 +58,35 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
 
   Future<List<Map<String, dynamic>>>? data;
 
-  /// Fetches customers from Cloud Firestore with fallback to local sample data.
+  /// Fetches customers from Cloud Firestore and merges with local registered accounts.
   Future<List<Map<String, dynamic>>> loadCustomers() async {
     try {
       final snap = await FirebaseService.db.collection('users').get();
       if (snap.docs.isNotEmpty) {
-        customers.clear();
         for (final doc in snap.docs) {
           final d = Map<String, dynamic>.from(doc.data());
           d['id'] = d['id'] ?? doc.id;
-          customers.add(d);
+          final alreadyIdx = customers.indexWhere(
+            (c) => '${c['email']}'.toLowerCase() == '${d['email']}'.toLowerCase(),
+          );
+          if (alreadyIdx == -1) {
+            customers.add(d);
+          } else {
+            customers[alreadyIdx] = d;
+          }
         }
       }
     } catch (e) {
-      debugPrint('Firestore customer query error: $e');
+      debugPrint('Firestore customer query notice: $e');
     }
+
+    // Keep SampleData in sync
+    SampleData.customers.clear();
+    SampleData.customers.addAll(customers);
+
     return customers;
   }
 
-  /// Called by RefreshIndicator when the list is pulled down.
   Future<void> reload() async {
     setState(() {
       data = loadCustomers();
@@ -92,7 +115,7 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
               builder: (context) => CustomerDetailsPage(
                 name: '${customer['name']}',
                 email: '${customer['email']}',
-                mobile: '${customer['mobile']}',
+                mobile: '${customer['mobile'] ?? ''}',
                 userId: userId,
               ),
             ),
@@ -144,14 +167,16 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
                         color: ColorResources.text,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '+91 ${customer['mobile']}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: ColorResources.lightText,
+                    if ('${customer['mobile'] ?? ''}'.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        '+91 ${customer['mobile']}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: ColorResources.lightText,
+                        ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -163,7 +188,7 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        '${orderCountOf(userId)} Orders • Tap for details',
+                        '${orderCountOf(customer)} Orders • Tap for details',
                         style: const TextStyle(
                           fontSize: 11,
                           color: ColorResources.primary,
@@ -174,16 +199,17 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
                 ),
               ),
 
-              IconButton(
-                tooltip: 'Call customer',
-                onPressed: () {
-                  showMessage('Calling +91 ${customer['mobile']} (Demo)');
-                },
-                icon: const Icon(
-                  Icons.call_outlined,
-                  color: ColorResources.primary,
+              if ('${customer['mobile'] ?? ''}'.isNotEmpty)
+                IconButton(
+                  tooltip: 'Call customer',
+                  onPressed: () {
+                    showMessage('Calling +91 ${customer['mobile']} (Demo)');
+                  },
+                  icon: const Icon(
+                    Icons.call_outlined,
+                    color: ColorResources.primary,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -196,7 +222,7 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
     final visible = customers.where((customer) {
       final name = '${customer['name']}'.toLowerCase();
       final email = '${customer['email']}'.toLowerCase();
-      final mobile = '${customer['mobile']}';
+      final mobile = '${customer['mobile'] ?? ''}';
       return name.contains(search) ||
           email.contains(search) ||
           mobile.contains(search);
@@ -241,7 +267,7 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
                           ),
                         ),
                         const Text(
-                          'Total Customers',
+                          'Total Registered Customers',
                           style: TextStyle(color: ColorResources.text),
                         ),
                       ],
@@ -255,7 +281,7 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
                 decoration: const InputDecoration(
-                  hintText: 'Search Customer',
+                  hintText: 'Search Customer by name, email or phone',
                   prefixIcon: Icon(Icons.search, color: ColorResources.primary),
                 ),
                 onChanged: (value) {
@@ -272,11 +298,11 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
               child: FutureBuilder<List<Map<String, dynamic>>>(
                 future: data,
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
+                  if (snapshot.connectionState != ConnectionState.done && customers.isEmpty) {
                     return const Center(child: LoadingRing());
                   }
 
-                  final list = snapshot.data ?? customers;
+                  final list = customers;
                   final cards = visible.isEmpty
                       ? const [
                           Padding(
@@ -316,39 +342,3 @@ class _ManageCustomersPageState extends State<ManageCustomersPage> {
     );
   }
 }
-
-// Scaffold
-// ├── AppBar
-// │   └── Text ('Manage Customers')
-// └── body: SafeArea
-//     └── Column
-//         ├── Padding
-//         │   └── Column
-//         │       ├── Container (Summary Metric Card)
-//         │       │   └── Row
-//         │       │       ├── Icon (people)
-//         │       │       └── Column
-//         │       │           ├── Text ('CUSTOMERS')
-//         │       │           └── Text (Total count)
-//         │       ├── SizedBox
-//         │       └── TextField (Search customer)
-//         ├── SizedBox
-//         └── Expanded
-//             └── FutureBuilder
-//                 └── RefreshIndicator
-//                     └── ListView.builder
-//                         └── InkWell
-//                             └── Container (Customer Card)
-//                                 └── Row
-//                                     ├── Container (Initial Avatar)
-//                                     │   └── Text (Letter)
-//                                     ├── SizedBox
-//                                     ├── Expanded
-//                                     │   └── Column
-//                                     │       ├── Text (Customer name)
-//                                     │       ├── Text (Email)
-//                                     │       └── Text (Mobile)
-//                                     ├── Container (Order count badge)
-//                                     │   └── Text ('X orders')
-//                                     └── IconButton
-//                                         └── Icon (phone)

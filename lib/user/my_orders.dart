@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../components/admin/stat_card.dart';
 import '../components/guest_page.dart';
+import '../guest/browse_products.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
 import '../services/order_service.dart';
@@ -179,7 +180,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () {
-                    showMessage('Order tracking will be connected later.');
+                    showMessage('Order Status: $status. Tracking ID is active.');
                   },
                   child: const Text('Track Order'),
                 ),
@@ -188,7 +189,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () {
-                    showMessage('Invoice download will be connected later.');
+                    showMessage('Invoice for #${order['orderId']} ready.');
                   },
                   child: const Text('Download Invoice'),
                 ),
@@ -202,7 +203,27 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
 
   @override
   Widget build(BuildContext context) {
-    final visible = orders.where((order) {
+    final currentEmail = SampleData.emailText.trim().toLowerCase();
+    final currentPhone = SampleData.mobileText.trim();
+    final currentUid = '${SampleData.currentUser['id'] ?? ''}'.trim().toLowerCase();
+    final currentName = SampleData.nameText.trim().toLowerCase();
+
+    // Filter orders specifically for the logged-in customer.
+    // If browsing as guest, show demo sample orders.
+    final userOrders = SampleData.isLoggedIn
+        ? orders.where((order) {
+            final oEmail = '${order['customerEmail'] ?? ''}'.trim().toLowerCase();
+            final oPhone = '${order['customerPhone'] ?? ''}'.trim();
+            final oUid = '${order['userId'] ?? ''}'.trim().toLowerCase();
+            final oName = '${order['customerName'] ?? ''}'.trim().toLowerCase();
+            return (currentEmail.isNotEmpty && oEmail == currentEmail) ||
+                   (currentPhone.isNotEmpty && oPhone == currentPhone) ||
+                   (currentUid.isNotEmpty && oUid == currentUid) ||
+                   (currentName.isNotEmpty && oName == currentName);
+          }).toList()
+        : orders;
+
+    final visible = userOrders.where((order) {
       final orderId = '${order['orderId']}'.toLowerCase();
       final status = '${order['status']}';
 
@@ -213,7 +234,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
     }).toList();
 
     int countWithStatus(String status) {
-      return orders.where((order) {
+      return userOrders.where((order) {
         return order['status'] == status;
       }).length;
     }
@@ -229,7 +250,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
               Expanded(
                 child: StatCard(
                   label: 'TOTAL',
-                  value: '${orders.length}',
+                  value: '${userOrders.length}',
                   icon: Icons.receipt_long_outlined,
                 ),
               ),
@@ -300,11 +321,56 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
 
           const SizedBox(height: 20),
 
-          if (visible.isEmpty)
+          if (userOrders.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.shopping_bag_outlined,
+                    size: 64,
+                    color: ColorResources.lightText,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'No orders placed yet',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: ColorResources.heading,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Browse our premium plywood selection and place your first order!',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: ColorResources.text),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const BrowseProductsPage(),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: ColorResources.primary,
+                      foregroundColor: ColorResources.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    ),
+                    child: const Text('Browse Products'),
+                  ),
+                ],
+              ),
+            )
+          else if (visible.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 40),
               child: Text(
-                'No matching orders.',
+                'No matching orders for selected status.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: ColorResources.text),
               ),

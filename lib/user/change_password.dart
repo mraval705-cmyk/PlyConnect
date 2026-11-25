@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
+import '../resources/sample_data.dart';
+import '../services/auth_service.dart';
 
 class ChangePasswordPage extends StatefulWidget {
   const ChangePasswordPage({super.key});
@@ -18,6 +20,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   bool hideCurrent = true;
   bool hideNew = true;
   bool hideConfirm = true;
+  bool isLoading = false;
 
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -39,11 +42,11 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: ColorResources.border),
+        borderSide: const BorderSide(color: ColorResources.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: ColorResources.primary),
+        borderSide: const BorderSide(color: ColorResources.primary),
       ),
       suffixIcon: IconButton(
         tooltip: hidden ? 'Show password' : 'Hide password',
@@ -58,12 +61,34 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     );
   }
 
-  void updatePassword() {
-    if (_formKey.currentState!.validate()) {
-      showMessage(
-        'Form valid. Current password verification and '
-        'password update are not connected yet.',
+  Future<void> updatePassword() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      await AuthService.changePassword(
+        email: SampleData.emailText,
+        currentPassword: currentController.text,
+        newPassword: newController.text,
       );
+
+      if (!mounted) return;
+      showMessage('Password updated successfully!');
+      Navigator.pop(context);
+    } catch (e) {
+      final msg = e.toString().replaceAll('Exception:', '').trim();
+      showMessage(msg);
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
@@ -77,24 +102,28 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final emailDisplay = SampleData.emailText.isNotEmpty
+        ? SampleData.emailText
+        : 'guest@plyconnect.com';
+
     return Scaffold(
       backgroundColor: ColorResources.background,
       appBar: AppBar(
-        title: Text('Change Password'),
+        title: const Text('Change Password'),
         backgroundColor: ColorResources.background,
         foregroundColor: ColorResources.primary,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(20),
+          padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
 
-                Text(
+                const Text(
                   'ACCOUNT EMAIL',
                   style: TextStyle(
                     fontSize: 12,
@@ -102,22 +131,25 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   ),
                 ),
 
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
 
                 Container(
-                  padding: EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: ColorResources.white,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: ColorResources.border),
                   ),
                   child: Text(
-                    'arjun.sharma@email.com',
-                    style: TextStyle(color: ColorResources.text),
+                    emailDisplay,
+                    style: const TextStyle(
+                      color: ColorResources.text,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
 
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
                 TextFormField(
                   controller: currentController,
@@ -141,7 +173,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   },
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
                 TextFormField(
                   controller: newController,
@@ -174,7 +206,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   },
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
                 TextFormField(
                   controller: confirmController,
@@ -203,9 +235,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   },
                 ),
 
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
 
-                Text(
+                const Text(
                   'Use at least 8 characters.',
                   style: TextStyle(
                     fontSize: 12,
@@ -213,22 +245,31 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   ),
                 ),
 
-                SizedBox(height: 32),
+                const SizedBox(height: 32),
 
                 ElevatedButton(
-                  onPressed: updatePassword,
+                  onPressed: isLoading ? null : updatePassword,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ColorResources.button,
                     foregroundColor: ColorResources.white,
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: Text('Update Password'),
+                  child: isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: ColorResources.white,
+                          ),
+                        )
+                      : const Text('Update Password'),
                 ),
 
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
 
                 OutlinedButton(
                   onPressed: () {
@@ -236,13 +277,13 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ColorResources.primary,
-                    side: BorderSide(color: ColorResources.primary),
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    side: const BorderSide(color: ColorResources.primary),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: Text('Cancel'),
+                  child: const Text('Cancel'),
                 ),
               ],
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'login.dart';
 import 'resources/color_resources.dart';
 import 'resources/sample_data.dart';
 import 'services/auth_service.dart';
@@ -62,30 +63,22 @@ class _SignupPageState extends State<SignupPage> {
         password: password,
       );
 
-      SampleData.customers.add({
-        'id': 'U${DateTime.now().millisecondsSinceEpoch}',
-        'name': name,
-        'email': email,
-        'mobile': mobile,
-        'role': 'customer',
-        'joined': 'Today',
-      });
-
-      SampleData.updateProfile(
-        name: name,
-        email: email,
-        mobile: mobile,
-      );
-
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account created successfully! Please log in.'),
+        SnackBar(
+          content: Text('Account created for $name! Please log in with your password.'),
+          backgroundColor: ColorResources.primary,
+          duration: const Duration(seconds: 4),
         ),
       );
 
-      Navigator.pop(context);
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => LoginPage(initialEmail: email),
+        ),
+      );
     } catch (e) {
       debugPrint('Registration notice: $e');
       if (mounted) {
@@ -95,11 +88,17 @@ class _SignupPageState extends State<SignupPage> {
           mobile: mobile,
         );
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Account registered! Please log in.'),
+          SnackBar(
+            content: Text('Account created for $name! Please enter password to log in.'),
+            backgroundColor: ColorResources.primary,
           ),
         );
-        Navigator.pop(context);
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => LoginPage(initialEmail: email),
+          ),
+        );
       }
     } finally {
       if (mounted) {

@@ -28,8 +28,22 @@ class CustomerDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Only the sample orders that belong to this customer.
-    final orderList = SampleData.ordersOfUser(userId);
+    // Only the orders that belong to this customer (by userId, email, phone or name)
+    final orderList = SampleData.orders.where((order) {
+      final oUid = '${order['userId'] ?? ''}'.toLowerCase();
+      final oEmail = '${order['customerEmail'] ?? ''}'.toLowerCase();
+      final oPhone = '${order['customerPhone'] ?? ''}';
+      final oName = '${order['customerName'] ?? ''}'.toLowerCase();
+
+      final cUid = userId.toLowerCase();
+      final cEmail = email.toLowerCase();
+      final cName = name.toLowerCase();
+
+      return (cUid.isNotEmpty && oUid == cUid) ||
+          (cEmail.isNotEmpty && oEmail == cEmail) ||
+          (mobile.isNotEmpty && oPhone == mobile) ||
+          (cName.isNotEmpty && oName == cName);
+    }).toList();
 
     final models = orderList.map((order) => OrderModel.fromMap(order)).toList();
 
@@ -39,7 +53,7 @@ class CustomerDetailsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: ColorResources.background,
       appBar: AppBar(
-        title: const Text('Customer'),
+        title: const Text('Customer Details'),
         backgroundColor: ColorResources.background,
         foregroundColor: ColorResources.primary,
       ),
@@ -120,14 +134,19 @@ class CustomerDetailsPage extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
 
             SectionBox(
               title: 'Order History',
               child: models.isEmpty
-                  ? const Text(
-                      'This customer has not placed an order yet.',
-                      style: TextStyle(color: ColorResources.text),
+                  ? const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Center(
+                        child: Text(
+                          'This customer has not placed any orders yet.',
+                          style: TextStyle(color: ColorResources.text),
+                        ),
+                      ),
                     )
                   : Column(
                       children: models.map((order) {
@@ -175,40 +194,3 @@ class CustomerDetailsPage extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
-
-
-
-// Scaffold
-// ├── AppBar
-// │   └── Text ('Customer')
-// └── body: SingleChildScrollView
-//     └── Padding
-//         └── Column
-//             ├── Center
-//             │   └── Container (Large Avatar)
-//             │       └── Text (Initial letter)
-//             ├── SizedBox
-//             ├── Center
-//             │   └── Text (Customer Name)
-//             ├── SizedBox
-//             ├── Center
-//             │   └── Text (Email • Phone)
-//             ├── SizedBox
-//             ├── Row
-//             │   ├── Expanded
-//             │   │   └── StatCard (ORDERS)
-//             │   └── Expanded
-//             │       └── StatCard (TOTAL SPENT)
-//             ├── SizedBox
-//             └── SectionBox ('Order History')
-//                 └── Column
-//                     └── Container (Order History Row)
-//                         └── Row
-//                             ├── Column (Order ID + Date)
-//                             └── Column (Amount + Status)

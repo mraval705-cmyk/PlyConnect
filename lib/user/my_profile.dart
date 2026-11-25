@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../components/guest_page.dart';
 import '../resources/color_resources.dart';
 import '../guest/welcome.dart';
+import '../login.dart';
 import '../resources/sample_data.dart';
+import '../services/auth_service.dart';
 import 'change_password.dart';
 import 'edit_address.dart';
 import 'edit_profile.dart';
@@ -23,8 +25,6 @@ class _MyProfilePageState extends State<MyProfilePage> {
     );
   }
 
-  /// Waits for the opened page to close and then refreshes this screen, so a
-  /// change made in Edit Profile or Edit Address is shown here at once.
   Future<void> openPage(Widget page) async {
     await Navigator.push(
       context,
@@ -38,7 +38,7 @@ class _MyProfilePageState extends State<MyProfilePage> {
 
   String get firstLetter {
     final name = SampleData.nameText;
-    if (name.isEmpty) return '?';
+    if (name.isEmpty) return 'G';
     return name[0].toUpperCase();
   }
 
@@ -80,9 +80,10 @@ class _MyProfilePageState extends State<MyProfilePage> {
     );
   }
 
-  /// Takes the visitor back to the Welcome screen and clears the pages that
-  /// were opened before it, so the back button does not return here.
-  void logout() {
+  Future<void> logout() async {
+    await AuthService.logout();
+    if (!mounted) return;
+
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
@@ -118,6 +119,17 @@ class _MyProfilePageState extends State<MyProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final isLoggedIn = SampleData.isLoggedIn;
+    final userName = SampleData.nameText.isNotEmpty
+        ? SampleData.nameText
+        : (isLoggedIn ? 'Customer' : 'Guest User');
+    final userEmail = SampleData.emailText.isNotEmpty
+        ? SampleData.emailText
+        : (isLoggedIn ? '' : 'guest@plyconnect.com');
+    final userMobile = SampleData.mobileText.isNotEmpty
+        ? '+91 ${SampleData.mobileText}'
+        : (isLoggedIn ? 'Not added' : 'Please log in');
+
     return GuestPage(
       title: 'My Profile',
       selectedIndex: 4,
@@ -128,8 +140,6 @@ class _MyProfilePageState extends State<MyProfilePage> {
           children: [
             const SizedBox(height: 12),
 
-            // There is no photo yet, so the first letter of the name is
-            // shown inside a circle instead.
             Center(
               child: Container(
                 width: 96,
@@ -153,10 +163,10 @@ class _MyProfilePageState extends State<MyProfilePage> {
 
             const SizedBox(height: 16),
 
-            const Text(
-              'Arjun Sharma',
+            Text(
+              userName,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: ColorResources.primary,
@@ -165,19 +175,45 @@ class _MyProfilePageState extends State<MyProfilePage> {
 
             const SizedBox(height: 8),
 
-            const Text(
-              'arjun.sharma@email.com',
+            Text(
+              userEmail,
               textAlign: TextAlign.center,
-              style: TextStyle(color: ColorResources.text),
+              style: const TextStyle(color: ColorResources.text),
             ),
 
             const SizedBox(height: 6),
 
-            const Text(
-              '+91 98765 43210',
+            Text(
+              userMobile,
               textAlign: TextAlign.center,
-              style: TextStyle(color: ColorResources.text),
+              style: const TextStyle(color: ColorResources.text),
             ),
+
+            if (!isLoggedIn) ...[
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const LoginPage(),
+                    ),
+                  ).then((_) {
+                    if (mounted) setState(() {});
+                  });
+                },
+                icon: const Icon(Icons.login),
+                label: const Text('Login / Sign Up Now'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ColorResources.primary,
+                  foregroundColor: ColorResources.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ],
 
             const SizedBox(height: 24),
 
@@ -207,9 +243,9 @@ class _MyProfilePageState extends State<MyProfilePage> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  information('FULL NAME', SampleData.nameText),
-                  information('MOBILE NUMBER', '+91 ${SampleData.mobileText}'),
-                  information('EMAIL ADDRESS', SampleData.emailText),
+                  information('FULL NAME', userName),
+                  information('MOBILE NUMBER', userMobile),
+                  information('EMAIL ADDRESS', userEmail),
                 ],
               ),
             ),
@@ -252,7 +288,9 @@ class _MyProfilePageState extends State<MyProfilePage> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      SampleData.addressText,
+                      SampleData.addressText.isNotEmpty
+                          ? SampleData.addressText
+                          : '123, 4th Floor, Hemkunt Tower, Nehru Place, New Delhi',
                       style: const TextStyle(
                         height: 1.6,
                         color: ColorResources.text,

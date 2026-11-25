@@ -184,6 +184,8 @@ class SampleData {
       'orderId': 'ORD-98765',
       'userId': 'U001',
       'customerName': 'Arjun Sharma',
+      'customerEmail': 'arjun.sharma@email.com',
+      'customerPhone': '9876543210',
       'date': '28 Sep 2026',
       'status': 'Delivered',
       'name': 'Club Prime Board',
@@ -198,6 +200,8 @@ class SampleData {
       'orderId': 'ORD-98766',
       'userId': 'U002',
       'customerName': 'Priya Verma',
+      'customerEmail': 'priya.verma@email.com',
+      'customerPhone': '9811122334',
       'date': '29 Sep 2026',
       'status': 'Pending',
       'name': 'BWP Marine Ply',
@@ -212,6 +216,8 @@ class SampleData {
       'orderId': 'ORD-98767',
       'userId': 'U003',
       'customerName': 'Rahul Singh',
+      'customerEmail': 'rahul.singh@email.com',
+      'customerPhone': '9123456789',
       'date': '30 Sep 2026',
       'status': 'Processing',
       'name': 'Premium Birch Ply',
@@ -226,6 +232,8 @@ class SampleData {
       'orderId': 'ORD-98768',
       'userId': 'U001',
       'customerName': 'Arjun Sharma',
+      'customerEmail': 'arjun.sharma@email.com',
+      'customerPhone': '9876543210',
       'date': '01 Oct 2026',
       'status': 'Confirmed',
       'name': 'HDHMR Board',
@@ -347,14 +355,17 @@ class SampleData {
     },
   ];
 
-  // ------------------------------------------------------------- signed in user
+  // ------------------------------------------------------------- user session
 
-  /// The signed-in user.
-  ///
-  /// It is `final` and not `const` on purpose. A `const` map cannot be
-  /// changed, so saving the Edit Profile form would fail. Because this map
-  /// stays in the same place, every screen reads the new value at once.
+  /// Whether a customer is actively logged in, or browsing as Guest.
+  static bool isLoggedIn = false;
+
+  /// Current session role: 'guest', 'customer', or 'admin'.
+  static String loggedInRole = 'guest';
+
+  /// The active signed-in customer.
   static final Map<String, dynamic> currentUser = {
+    'id': 'U001',
     'name': 'Arjun Sharma',
     'email': 'arjun.sharma@email.com',
     'mobile': '9876543210',
@@ -362,43 +373,46 @@ class SampleData {
         '123, 4th Floor, Hemkunt Tower, Nehru Place,\nNew Delhi - 110019',
   };
 
-  /// The same user, one field at a time, so a screen can copy the value
-  /// straight into a TextEditingController.
-  static String get nameText => '${currentUser['name']}';
+  static String get nameText => '${currentUser['name'] ?? ''}';
 
-  static String get emailText => '${currentUser['email']}';
+  static String get emailText => '${currentUser['email'] ?? ''}';
 
-  static String get mobileText => '${currentUser['mobile']}';
+  static String get mobileText => '${currentUser['mobile'] ?? ''}';
 
-  static String get addressText => '${currentUser['address']}';
+  static String get addressText => '${currentUser['address'] ?? ''}';
 
-  /// Saves the Edit Profile form into the same map.
-  ///
-  /// Only the fields that were passed are changed, so the Edit Address form
-  /// does not empty the name.
   static void updateProfile({
     String? name,
     String? email,
     String? mobile,
     String? address,
   }) {
-    if (name != null) currentUser['name'] = name;
-    if (email != null) currentUser['email'] = email;
-    if (mobile != null) currentUser['mobile'] = mobile;
-    if (address != null) currentUser['address'] = address;
+    final oldEmail = currentUser['email']?.toString().toLowerCase();
+    if (name != null && name.isNotEmpty) currentUser['name'] = name;
+    if (email != null && email.isNotEmpty) currentUser['email'] = email;
+    if (mobile != null && mobile.isNotEmpty) currentUser['mobile'] = mobile;
+    if (address != null && address.isNotEmpty) currentUser['address'] = address;
+
+    for (final c in customers) {
+      if ('${c['email']}'.toLowerCase() == oldEmail ||
+          '${c['id']}' == '${currentUser['id']}') {
+        if (name != null && name.isNotEmpty) c['name'] = name;
+        if (email != null && email.isNotEmpty) c['email'] = email;
+        if (mobile != null && mobile.isNotEmpty) c['mobile'] = mobile;
+        if (address != null && address.isNotEmpty) c['address'] = address;
+        break;
+      }
+    }
   }
 
   // ------------------------------------------------------------- admin user
 
-  /// The signed-in admin.
-  ///
-  /// Stored here so the Admin Profile and Edit Admin Profile screens can read
-  /// and update the values during the session.
+  /// The signed-in admin / shop owner.
   static final Map<String, dynamic> adminUser = {
     'name': 'Rajesh Kumar',
     'email': 'admin@plyconnect.com',
     'mobile': '9876543210',
-    'role': 'SHOP ADMINISTRATOR',
+    'role': 'SHOP OWNER & ADMINISTRATOR',
   };
 
   static void updateAdminProfile({
@@ -412,17 +426,23 @@ class SampleData {
   }
 
   /// Products of one brand, used by the brand page.
-  ///
-  /// A product writes the brand in capitals while the brand list writes it in
-  /// normal case, so both sides are lowered before comparing.
   static List<Map<String, dynamic>> productsOfBrand(String brand) {
     return products.where((item) {
       return '${item['brand']}'.toLowerCase() == brand.toLowerCase();
     }).toList();
   }
 
-  /// Orders of one customer, used by the customer details page.
-  static List<Map<String, dynamic>> ordersOfUser(String userId) {
-    return orders.where((order) => order['userId'] == userId).toList();
+  /// Orders of one customer, matching by userId, email, phone or name.
+  static List<Map<String, dynamic>> ordersOfUser(String identifier) {
+    final clean = identifier.trim().toLowerCase();
+    if (clean.isEmpty) return [];
+
+    return orders.where((order) {
+      final uId = '${order['userId'] ?? ''}'.toLowerCase();
+      final email = '${order['customerEmail'] ?? ''}'.toLowerCase();
+      final name = '${order['customerName'] ?? ''}'.toLowerCase();
+      final phone = '${order['customerPhone'] ?? ''}'.toLowerCase();
+      return uId == clean || email == clean || name == clean || phone == clean;
+    }).toList();
   }
 }
