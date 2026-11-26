@@ -3,6 +3,7 @@ import '../components/guest_page.dart';
 import '../guest/product_details.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import '../services/wishlist_service.dart';
 import 'order_summary.dart';
 
 class WishlistPage extends StatefulWidget {
@@ -13,10 +14,26 @@ class WishlistPage extends StatefulWidget {
 }
 
 class _WishlistPageState extends State<WishlistPage> {
-  // A working copy of the sample wishlist, so removing a product keeps the
-  // change for the rest of the session.
+  // Working copy of the wishlist, synced with Firestore.
   final List<Map<String, dynamic>> wishlist =
       List<Map<String, dynamic>>.from(SampleData.wishlist);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadWishlist();
+  }
+
+  Future<void> _loadWishlist() async {
+    final items = await WishlistService.getWishlist();
+    if (items.isNotEmpty && mounted) {
+      setState(() {
+        wishlist
+          ..clear()
+          ..addAll(items);
+      });
+    }
+  }
 
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -24,14 +41,18 @@ class _WishlistPageState extends State<WishlistPage> {
     );
   }
 
-  /// Removes the product that sits at the given index.
-  void removeItem(int index) {
-    final name = '${wishlist[index]['name']}';
+  /// Removes the product that sits at the given index from UI and Firestore.
+  Future<void> removeItem(int index) async {
+    final item = wishlist[index];
+    final name = '${item['name']}';
+    final itemId = '${item['docId'] ?? item['id'] ?? item['productId']}';
 
     setState(() {
       wishlist.removeAt(index);
     });
 
+    await WishlistService.removeFromWishlist(itemId);
+    if (!mounted) return;
     showMessage('$name removed from your wishlist.');
   }
 
