@@ -78,7 +78,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       setState(() => isSaved = false);
       showMessage('${widget.product['name']} removed from wishlist.');
     } else {
-      final rawPrice = '${widget.product['price'] ?? '0'}'
+      final rawPrice = (widget.product['price'] ?? '0')
           .replaceAll(RegExp(r'[^0-9.]'), '');
       final parsedPrice = num.tryParse(rawPrice) ?? 0;
       await WishlistService.addToWishlist({
