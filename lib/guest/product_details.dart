@@ -7,7 +7,7 @@ import '../user/my_orders.dart';
 import '../user/my_profile.dart';
 import '../user/order_summary.dart';
 import '../user/wishlist.dart';
-import 'browse_products.dart';
+import 'categories_page.dart';
 import 'contact_shop.dart';
 import 'home.dart';
 import 'select_product.dart';
@@ -343,7 +343,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           if (index == 0) {
             openPage(const GuestHomePage());
           } else if (index == 1) {
-            openPage(const BrowseProductsPage());
+            openPage(const CategoriesPage());
           } else if (!isLoggedIn) {
             openLogin();
             showMessage('Please login to access this section.');
