@@ -277,6 +277,14 @@ class _GuestHomePageState extends State<GuestHomePage> {
               ),
               ListTile(
                 leading: const Icon(Icons.category_outlined, color: ColorResources.primary),
+                title: const Text('Categories & Brands'),
+                onTap: () {
+                  Navigator.pop(context);
+                  openPage(const CategoriesPage());
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.grid_view_outlined, color: ColorResources.primary),
                 title: const Text('Browse Products'),
                 onTap: () {
                   Navigator.pop(context);
@@ -595,7 +603,7 @@ class _GuestHomePageState extends State<GuestHomePage> {
         unselectedFontSize: 11,
         onTap: (index) {
           if (index == 1) {
-            openPage(const BrowseProductsPage());
+            openPage(const CategoriesPage());
           } else if (index == 2) {
             openPage(const WishlistPage());
           } else if (index == 3) {
