@@ -1,0 +1,60 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper: check if the request is authenticated via Firebase Auth
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Products catalog: readable by guests, customers, and admins.
+    // Writable by authenticated users/admins (or app demo mode).
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // Categories catalog
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // Brands catalog
+    match /brands/{brandId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // Customer profiles
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if true;
+      allow update, delete: if isSignedIn();
+    }
+
+    // Customer orders
+    match /orders/{orderId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    // Per-user saved wishlist items
+    match /wishlist/{wishlistId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Customer / guest contact inquiries
+    match /inquiries/{inquiryId} {
+      allow create: if true;
+      allow read, update, delete: if isSignedIn();
+    }
+
+    // Shop settings & admin profile
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+  }
+}
