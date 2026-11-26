@@ -1,30 +1,99 @@
 import 'package:flutter/material.dart';
 import '../login.dart';
 import '../resources/color_resources.dart';
+import '../resources/sample_data.dart';
+import '../services/wishlist_service.dart';
+import '../user/my_orders.dart';
+import '../user/my_profile.dart';
+import '../user/order_summary.dart';
+import '../user/wishlist.dart';
 import 'browse_products.dart';
 import 'contact_shop.dart';
+import 'home.dart';
 import 'select_product.dart';
 
-class ProductDetailsPage extends StatelessWidget {
+class ProductDetailsPage extends StatefulWidget {
   final Map<String, String> product;
 
   const ProductDetailsPage({super.key, required this.product});
 
-  void openPage(BuildContext context, Widget page) {
+  @override
+  State<ProductDetailsPage> createState() => _ProductDetailsPageState();
+}
+
+class _ProductDetailsPageState extends State<ProductDetailsPage> {
+  bool isSaved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkWishlist();
+  }
+
+  String get _productKey =>
+      widget.product['id'] ?? widget.product['name'] ?? 'product';
+
+  Future<void> _checkWishlist() async {
+    if (!SampleData.isLoggedIn) return;
+    final saved = await WishlistService.isWishlisted(_productKey);
+    if (mounted) {
+      setState(() {
+        isSaved = saved;
+      });
+    }
+  }
+
+  void openPage(Widget page) {
     Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 
-  void openLogin(BuildContext context) {
+  void openLogin() {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const LoginPage()),
+    ).then((_) {
+      if (mounted) {
+        setState(() {});
+        _checkWishlist();
+      }
+    });
+  }
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
     );
   }
 
-  void showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+  Future<void> toggleWishlist() async {
+    if (!SampleData.isLoggedIn) {
+      showMessage('Please log in to save products.');
+      openLogin();
+      return;
+    }
+
+    if (isSaved) {
+      await WishlistService.removeFromWishlist(_productKey);
+      if (!mounted) return;
+      setState(() => isSaved = false);
+      showMessage('${widget.product['name']} removed from wishlist.');
+    } else {
+      final rawPrice = '${widget.product['price'] ?? '0'}'
+          .replaceAll(RegExp(r'[^0-9.]'), '');
+      final parsedPrice = num.tryParse(rawPrice) ?? 0;
+      await WishlistService.addToWishlist({
+        'id': _productKey,
+        'name': widget.product['name'] ?? '',
+        'brand': widget.product['brand'] ?? '',
+        'category': widget.product['category'] ?? '',
+        'thickness': widget.product['thickness'] ?? '',
+        'price': parsedPrice,
+        'image': widget.product['image'] ?? 'assets/images/club_prime.png',
+      });
+      if (!mounted) return;
+      setState(() => isSaved = true);
+      showMessage('${widget.product['name']} saved to your wishlist.');
+    }
   }
 
   Widget specification(String title, String value) {
@@ -56,24 +125,23 @@ class ProductDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLoggedIn = SampleData.isLoggedIn;
+    final product = widget.product;
+
     return Scaffold(
       backgroundColor: ColorResources.background,
-
       appBar: AppBar(
         title: const Text('Product Details'),
         backgroundColor: ColorResources.background,
         foregroundColor: ColorResources.primary,
         actions: [
           IconButton(
-            tooltip: 'Save product',
-            icon: const Icon(Icons.favorite_border),
-            onPressed: () {
-              showMessage(context, 'Please log in to save products.');
-            },
+            tooltip: isSaved ? 'Remove from wishlist' : 'Save product',
+            icon: Icon(isSaved ? Icons.favorite : Icons.favorite_border),
+            onPressed: toggleWishlist,
           ),
         ],
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -173,13 +241,11 @@ class ProductDetailsPage extends StatelessWidget {
                       color: ColorResources.heading,
                     ),
                   ),
-
                   Divider(color: ColorResources.border),
-
                   specification('Brand', '${product['brand']}'),
                   specification('Category', '${product['category']}'),
                   specification('Thickness', '${product['thickness']}'),
-                  specification('Sheet size', 'Confirm with shop'),
+                  specification('Sheet size', '8 × 4 ft (32 sq.ft)'),
                   specification('Warranty', 'Confirm with shop'),
                 ],
               ),
@@ -192,9 +258,7 @@ class ProductDetailsPage extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () {
-                      // Compare goes to the Select Product screen first,
-                      // because one more product has to be picked.
-                      openPage(context, const SelectProductPage());
+                      openPage(const SelectProductPage());
                     },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: ColorResources.primary,
@@ -207,13 +271,11 @@ class ProductDetailsPage extends StatelessWidget {
                     child: const Text('Compare'),
                   ),
                 ),
-
                 const SizedBox(width: 12),
-
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () {
-                      openPage(context, const ContactShopPage());
+                      openPage(const ContactShopPage());
                     },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: ColorResources.primary,
@@ -235,10 +297,12 @@ class ProductDetailsPage extends StatelessWidget {
               height: 56,
               child: ElevatedButton(
                 onPressed: () {
-                  // The order request needs an account, so a guest is sent
-                  // to the login screen first.
-                  openLogin(context);
-                  showMessage(context, 'Please login to place an order.');
+                  if (isLoggedIn) {
+                    openPage(OrderSummaryPage(product: product));
+                  } else {
+                    openLogin();
+                    showMessage('Please login to place an order.');
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ColorResources.primary,
@@ -247,26 +311,26 @@ class ProductDetailsPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'Login to Place Order',
-                  style: TextStyle(fontSize: 16),
+                child: Text(
+                  isLoggedIn ? 'Place Order' : 'Login to Place Order',
+                  style: const TextStyle(fontSize: 16),
                 ),
               ),
             ),
 
-            const SizedBox(height: 16),
-
-            const Text(
-              'Please login to place an order or save products.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: ColorResources.lightText),
-            ),
+            if (!isLoggedIn) ...[
+              const SizedBox(height: 16),
+              const Text(
+                'Please login to place an order or save products.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: ColorResources.lightText),
+              ),
+            ],
 
             const SizedBox(height: 24),
           ],
         ),
       ),
-
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 0,
         type: BottomNavigationBarType.fixed,
@@ -276,10 +340,19 @@ class ProductDetailsPage extends StatelessWidget {
         selectedFontSize: 11,
         unselectedFontSize: 11,
         onTap: (index) {
-          if (index == 1) {
-            openPage(context, const BrowseProductsPage());
+          if (index == 0) {
+            openPage(const GuestHomePage());
+          } else if (index == 1) {
+            openPage(const BrowseProductsPage());
+          } else if (!isLoggedIn) {
+            openLogin();
+            showMessage('Please login to access this section.');
+          } else if (index == 2) {
+            openPage(const WishlistPage());
+          } else if (index == 3) {
+            openPage(const MyOrdersPage());
           } else {
-            openLogin(context);
+            openPage(const MyProfilePage());
           }
         },
         items: const [
