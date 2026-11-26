@@ -116,6 +116,7 @@ class AuthService {
       await prefs.setString('user_name', cleanName);
       await prefs.setString('user_email', cleanEmail);
       await prefs.setString('user_phone', cleanPhone);
+      await prefs.setString('user_address', '${userData['address']}');
       await prefs.setString('user_role', 'customer');
       await prefs.setBool('is_logged_in', true);
     } catch (e) {
@@ -125,29 +126,58 @@ class AuthService {
     return userData;
   }
 
-  /// Logs in customer using email and password.
+  /// Restores a previously signed-in customer session from SharedPreferences.
+  static Future<void> restoreSession() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final isLoggedIn = prefs.getBool('is_logged_in') ?? false;
+      final role = prefs.getString('user_role') ?? 'guest';
+
+      if (isLoggedIn && role == 'customer') {
+        SampleData.currentUser['id'] = prefs.getString('user_id') ?? 'U001';
+        SampleData.currentUser['name'] = prefs.getString('user_name') ?? 'Customer';
+        SampleData.currentUser['email'] = prefs.getString('user_email') ?? '';
+        SampleData.currentUser['mobile'] = prefs.getString('user_phone') ?? '';
+        final savedAddress = prefs.getString('user_address') ?? '';
+        if (savedAddress.isNotEmpty) {
+          SampleData.currentUser['address'] = savedAddress;
+        }
+        SampleData.isLoggedIn = true;
+        SampleData.loggedInRole = 'customer';
+      }
+    } catch (e) {
+      debugPrint('Restore session notice: $e');
+    }
+  }
+
+  /// Logs in customer using email or mobile number and password.
   /// Throws clear, readable exceptions for incorrect password or non-existing account.
   static Future<Map<String, dynamic>> loginUser({
     required String email,
     required String password,
   }) async {
-    final cleanEmail = email.trim().toLowerCase();
+    final cleanInput = email.trim().toLowerCase();
     final cleanPass = password.trim();
 
     Map<String, dynamic>? matchedUser;
 
-    // 1. Check in-memory registered credentials first
+    // 1. Check in-memory registered credentials first (by email or mobile)
     for (final u in _registeredCredentials) {
-      if ('${u['email']}'.toLowerCase() == cleanEmail) {
+      final uEmail = '${u['email']}'.trim().toLowerCase();
+      final uMobile = '${u['mobile']}'.trim().toLowerCase();
+      if (uEmail == cleanInput || (uMobile.isNotEmpty && uMobile == cleanInput)) {
         matchedUser = u;
         break;
       }
     }
 
-    // 2. If not found in-memory, query Cloud Firestore
+    // 2. If not found in-memory, query Cloud Firestore by email, then mobile
     if (matchedUser == null) {
       try {
-        final query = await _users.where('email', isEqualTo: cleanEmail).limit(1).get();
+        var query = await _users.where('email', isEqualTo: cleanInput).limit(1).get();
+        if (query.docs.isEmpty) {
+          query = await _users.where('mobile', isEqualTo: email.trim()).limit(1).get();
+        }
         if (query.docs.isNotEmpty) {
           matchedUser = query.docs.first.data();
           matchedUser['id'] = matchedUser['id'] ?? query.docs.first.id;
@@ -158,10 +188,14 @@ class AuthService {
       }
     }
 
+    final resolvedEmail = matchedUser != null
+        ? '${matchedUser['email'] ?? cleanInput}'.trim().toLowerCase()
+        : cleanInput;
+
     // 3. Try Firebase Auth sign in
     try {
       await _auth.signInWithEmailAndPassword(
-        email: cleanEmail,
+        email: resolvedEmail,
         password: cleanPass,
       );
     } catch (e) {
@@ -177,7 +211,9 @@ class AuthService {
     } else {
       // If user registered earlier in SampleData.customers
       final customerMatch = SampleData.customers.firstWhere(
-        (c) => '${c['email']}'.toLowerCase() == cleanEmail,
+        (c) =>
+            '${c['email']}'.trim().toLowerCase() == cleanInput ||
+            '${c['mobile']}'.trim().toLowerCase() == cleanInput,
         orElse: () => <String, dynamic>{},
       );
 
@@ -187,17 +223,17 @@ class AuthService {
           'name': customerMatch['name'],
           'email': customerMatch['email'],
           'mobile': customerMatch['mobile'] ?? '9876543210',
-          'address': 'Nehru Place, New Delhi',
+          'address': customerMatch['address'] ?? 'Nehru Place, New Delhi',
         };
       } else {
-        throw Exception('No account found with "$cleanEmail". Please tap "Sign Up" to register first.');
+        throw Exception('No account found with "$cleanInput". Please tap "Sign Up" to register first.');
       }
     }
 
     // 5. Set active user session
     SampleData.currentUser['id'] = matchedUser['id'] ?? 'U001';
     SampleData.currentUser['name'] = matchedUser['name'] ?? 'Customer';
-    SampleData.currentUser['email'] = matchedUser['email'] ?? cleanEmail;
+    SampleData.currentUser['email'] = matchedUser['email'] ?? resolvedEmail;
     SampleData.currentUser['mobile'] = matchedUser['mobile'] ?? '';
     SampleData.currentUser['address'] =
         matchedUser['address'] ?? '123, 4th Floor, Hemkunt Tower, Nehru Place, New Delhi';
@@ -209,8 +245,9 @@ class AuthService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('user_id', '${matchedUser['id']}');
       await prefs.setString('user_name', '${matchedUser['name']}');
-      await prefs.setString('user_email', cleanEmail);
+      await prefs.setString('user_email', '${SampleData.currentUser['email']}');
       await prefs.setString('user_phone', '${matchedUser['mobile']}');
+      await prefs.setString('user_address', '${SampleData.currentUser['address']}');
       await prefs.setString('user_role', 'customer');
       await prefs.setBool('is_logged_in', true);
     } catch (e) {
