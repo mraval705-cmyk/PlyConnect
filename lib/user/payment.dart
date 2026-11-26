@@ -139,7 +139,7 @@ class _PaymentPageState extends State<PaymentPage> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => const OrderSuccessPage(),
+          builder: (context) => OrderSuccessPage(order: newOrder),
         ),
       );
     } finally {
