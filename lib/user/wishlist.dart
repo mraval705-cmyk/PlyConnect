@@ -173,7 +173,7 @@ class _WishlistPageState extends State<WishlistPage> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const OrderSummaryPage(),
+                        builder: (context) => OrderSummaryPage(product: product),
                       ),
                     );
                   },
