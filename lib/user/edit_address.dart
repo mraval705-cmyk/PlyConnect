@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
-import '../resources/sample_data.dart';
+import '../services/user_service.dart';
 
 class EditAddressPage extends StatefulWidget {
   const EditAddressPage({super.key});
@@ -54,9 +54,9 @@ class _EditAddressPageState extends State<EditAddressPage> {
     return null;
   }
 
-  /// Checks every field, joins the parts into one address, writes it into the
-  /// shared profile map and goes back, so the profile screen shows it.
-  void saveAddress() {
+  /// Checks every field, joins the parts into one address, writes it to
+  /// Firestore & the shared profile map, and goes back.
+  Future<void> saveAddress() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -70,8 +70,9 @@ class _EditAddressPageState extends State<EditAddressPage> {
       landmarkController.text.trim(),
     ].where((part) => part.isNotEmpty).join(', ');
 
-    SampleData.updateProfile(address: address);
+    await UserService.updateCustomerAddress(address: address);
 
+    if (!mounted) return;
     Navigator.pop(context, true);
   }
 
