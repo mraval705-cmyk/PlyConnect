@@ -62,7 +62,11 @@ class FirebaseService {
           'image': prod['image'] ?? 'assets/images/club_prime.png',
           'description': prod['description'] ?? '',
           'stock': stockCount,
-          'status': stockCount <= 10 ? 'Low Stock' : 'In Stock',
+          'unit': 'Sheets',
+          'threshold': 10,
+          'status': stockCount == 0
+              ? 'Out of Stock'
+              : (stockCount <= 10 ? 'Low Stock' : 'In Stock'),
           'createdAt': FieldValue.serverTimestamp(),
         });
       }
@@ -75,7 +79,8 @@ class FirebaseService {
           'orderId': ord['orderId'] ?? 'ORD-001',
           'userId': ord['userId'] ?? 'U001',
           'customerName': ord['customerName'] ?? 'Customer',
-          'customerPhone': '9876543210',
+          'customerEmail': ord['customerEmail'] ?? '',
+          'customerPhone': ord['customerPhone'] ?? '9876543210',
           'date': ord['date'] ?? '28 Sep 2026',
           'status': ord['status'] ?? 'Pending',
           'name': ord['name'],
@@ -97,10 +102,47 @@ class FirebaseService {
           'email': cust['email'],
           'mobile': cust['mobile'],
           'role': 'customer',
+          'address': cust['address'] ??
+              '123, 4th Floor, Hemkunt Tower, Nehru Place, New Delhi - 110019',
           'joined': cust['joined'] ?? 'Aug 2026',
           'createdAt': FieldValue.serverTimestamp(),
         });
       }
+
+      // 6. Seed Default Wishlist Items (for demo customer U001)
+      for (final wish in SampleData.wishlist) {
+        final docRef = db.collection('wishlist').doc('${wish['id']}');
+        batch.set(docRef, {
+          'id': wish['id'],
+          'userId': 'U001',
+          'productId': wish['productId'] ?? wish['id'],
+          'name': wish['name'],
+          'brand': wish['brand'],
+          'category': wish['category'],
+          'thickness': wish['thickness'],
+          'price': wish['price'],
+          'image': wish['image'] ?? 'assets/images/club_prime.png',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }
+
+      // 7. Seed Admin Profile & Shop Info in `settings`
+      batch.set(db.collection('settings').doc('admin_profile'), {
+        'name': SampleData.adminUser['name'],
+        'email': SampleData.adminUser['email'],
+        'mobile': SampleData.adminUser['mobile'],
+        'role': SampleData.adminUser['role'],
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      batch.set(db.collection('settings').doc('shop_info'), {
+        'shopName': 'PlyConnect Timber & Plywood',
+        'phone': '+91 98765 43210',
+        'email': 'support@plyconnect.com',
+        'address': '123, Timber Market, Nehru Place, New Delhi - 110019',
+        'timings': 'Mon - Sat: 9:30 AM - 7:30 PM',
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
 
       await batch.commit();
       debugPrint('Firestore seeded successfully with PlyConnect sample data!');
@@ -166,6 +208,28 @@ class FirebaseService {
           data['id'] = data['id'] ?? doc.id;
           SampleData.customers.add(data);
         }
+      }
+
+      // Wishlist
+      final wishSnap = await db.collection('wishlist').get();
+      if (wishSnap.docs.isNotEmpty) {
+        SampleData.wishlist.clear();
+        for (final doc in wishSnap.docs) {
+          final data = Map<String, dynamic>.from(doc.data());
+          data['id'] = data['id'] ?? doc.id;
+          SampleData.wishlist.add(data);
+        }
+      }
+
+      // Admin Profile
+      final adminSnap = await db.collection('settings').doc('admin_profile').get();
+      if (adminSnap.exists && adminSnap.data() != null) {
+        final data = adminSnap.data()!;
+        SampleData.updateAdminProfile(
+          name: data['name']?.toString(),
+          email: data['email']?.toString(),
+          mobile: data['mobile']?.toString(),
+        );
       }
     } catch (e) {
       debugPrint('Error syncing data from Firestore: $e');
