@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../guest/browse_products.dart';
+import '../guest/categories_page.dart';
 import '../guest/home.dart';
 import '../resources/color_resources.dart';
 import '../user/my_orders.dart';
@@ -50,7 +50,7 @@ class GuestPage extends StatelessWidget {
           if (index == 0) {
             openPage(context, const GuestHomePage());
           } else if (index == 1) {
-            openPage(context, const BrowseProductsPage());
+            openPage(context, const CategoriesPage());
           } else if (index == 2) {
             openPage(context, const WishlistPage());
           } else if (index == 3) {
