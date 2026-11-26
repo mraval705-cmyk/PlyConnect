@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import '../services/user_service.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -49,19 +50,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  /// Checks the form, writes the values into the shared profile map, and goes
-  /// back to the profile screen so the new details are visible there.
-  void saveProfile() {
+  /// Checks the form, writes the values to Firestore & shared profile map, and
+  /// goes back to the profile screen so the new details are visible there.
+  Future<void> saveProfile() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    SampleData.updateProfile(
+    await UserService.updateCustomerProfile(
+      currentEmail: SampleData.emailText,
       name: nameController.text.trim(),
       email: emailController.text.trim(),
       mobile: mobileController.text.trim(),
     );
 
+    if (!mounted) return;
     Navigator.pop(context, true);
   }
 
