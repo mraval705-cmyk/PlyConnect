@@ -8,10 +8,16 @@ import 'order_success.dart';
 
 class PaymentPage extends StatefulWidget {
   final int quantity;
+  final Map<String, dynamic>? product;
+  final double? totalAmount;
+  final String? deliveryAddress;
 
   const PaymentPage({
     super.key,
     this.quantity = 1,
+    this.product,
+    this.totalAmount,
+    this.deliveryAddress,
   }) : assert(quantity > 0);
 
   @override
@@ -91,22 +97,34 @@ class _PaymentPageState extends State<PaymentPage> {
       final customerUid =
           '${SampleData.currentUser['id'] ?? 'U${DateTime.now().millisecondsSinceEpoch}'}';
 
-      final total = 4640.0 * widget.quantity;
+      final productName =
+          '${widget.product?['name'] ?? 'Club Prime Plywood'}';
+      final productBrand = '${widget.product?['brand'] ?? 'CenturyPly'}';
+      final productThickness = '${widget.product?['thickness'] ?? '19mm'}';
+      final productImage =
+          '${widget.product?['image'] ?? 'assets/images/payment_product.png'}';
+      final total = widget.totalAmount ?? (4640.0 * widget.quantity);
+      final deliveryAddr = (widget.deliveryAddress != null &&
+              widget.deliveryAddress!.isNotEmpty)
+          ? widget.deliveryAddress!
+          : SampleData.addressText;
+
       final newOrder = <String, dynamic>{
         'orderId': 'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
         'userId': customerUid,
         'customerName': customerName,
         'customerPhone': customerPhone,
         'customerEmail': customerEmail,
-        'name': 'Club Prime Plywood',
-        'brand': 'CenturyPly',
-        'thickness': '19mm',
+        'deliveryAddress': deliveryAddr,
+        'name': productName,
+        'brand': productBrand,
+        'thickness': productThickness,
         'quantity': widget.quantity,
         'total': total,
         'payment': paymentMethod,
         'status': 'Pending',
         'date': 'Today',
-        'image': 'assets/images/payment_product.png',
+        'image': productImage,
       };
 
       await OrderService.placeOrder(newOrder).catchError((e) {
