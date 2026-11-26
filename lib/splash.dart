@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'guest/home.dart';
 import 'guest/welcome.dart';
 import 'resources/color_resources.dart';
+import 'resources/sample_data.dart';
+import 'services/auth_service.dart';
 import 'services/firebase_service.dart';
 
 class SplashPage extends StatefulWidget {
@@ -19,6 +22,7 @@ class _SplashPageState extends State<SplashPage> {
 
   Future<void> _initializeApp() async {
     try {
+      await AuthService.restoreSession();
       await FirebaseService.seedInitialDataIfEmpty();
       await FirebaseService.syncAllFromFirestore();
     } catch (e) {
@@ -34,10 +38,15 @@ class _SplashPageState extends State<SplashPage> {
         return;
       }
 
+      final nextPage =
+          (SampleData.isLoggedIn && SampleData.loggedInRole == 'customer')
+              ? const GuestHomePage()
+              : const WelcomePage();
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => const WelcomePage(),
+          builder: (context) => nextPage,
         ),
       );
     });
