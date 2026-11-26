@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../resources/color_resources.dart';
 import '../resources/sample_data.dart';
+import '../services/user_service.dart';
 
 class EditAdminProfilePage extends StatefulWidget {
   const EditAdminProfilePage({super.key});
@@ -54,13 +55,14 @@ class _EditAdminProfilePageState extends State<EditAdminProfilePage> {
     );
   }
 
-  void saveProfile() {
+  Future<void> saveProfile() async {
     if (_formKey.currentState!.validate()) {
-      SampleData.updateAdminProfile(
+      await UserService.updateAdminProfile(
         name: nameController.text.trim(),
         email: emailController.text.trim(),
         mobile: mobileController.text.trim(),
       );
+      if (!mounted) return;
       showMessage('Admin profile updated successfully.');
       Future.delayed(const Duration(milliseconds: 400), () {
         if (mounted) {
