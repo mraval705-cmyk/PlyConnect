@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import '../components/guest_page.dart';
 import '../resources/color_resources.dart';
+import '../resources/sample_data.dart';
 import 'payment.dart';
 
 class OrderSummaryPage extends StatefulWidget {
-  const OrderSummaryPage({super.key});
+  final Map<String, dynamic>? product;
+
+  const OrderSummaryPage({super.key, this.product});
 
   @override
   State<OrderSummaryPage> createState() => _OrderSummaryPageState();
@@ -13,19 +16,28 @@ class OrderSummaryPage extends StatefulWidget {
 class _OrderSummaryPageState extends State<OrderSummaryPage> {
   final _formKey = GlobalKey<FormState>();
 
-  final addressController = TextEditingController(
-    text:
-        '123, 4th Floor, Hemkunt Tower, Nehru Place,\n'
-        'New Delhi - 110019',
-  );
-
+  late final TextEditingController addressController;
   final instructionsController = TextEditingController();
 
   int quantity = 1;
   bool editAddress = false;
 
-  final int pricePerSquareFoot = 145;
+  late final int pricePerSquareFoot;
   final int sheetArea = 32;
+
+  @override
+  void initState() {
+    super.initState();
+    final savedAddress = SampleData.addressText.trim();
+    addressController = TextEditingController(
+      text: savedAddress.isNotEmpty
+          ? savedAddress
+          : '123, 4th Floor, Hemkunt Tower, Nehru Place,\nNew Delhi - 110019',
+    );
+    final rawPrice = '${widget.product?['price'] ?? 145}'
+        .replaceAll(RegExp(r'[^0-9.]'), '');
+    pricePerSquareFoot = (num.tryParse(rawPrice) ?? 145).round();
+  }
 
   void showMessage(String message) {
     ScaffoldMessenger.of(
@@ -83,6 +95,12 @@ class _OrderSummaryPageState extends State<OrderSummaryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final productName = '${widget.product?['name'] ?? 'Club Prime Plywood'}';
+    final productBrand = '${widget.product?['brand'] ?? 'CenturyPly'}';
+    final productThickness = '${widget.product?['thickness'] ?? '19mm'}';
+    final productImage =
+        '${widget.product?['image'] ?? 'assets/images/club_prime.png'}';
+
     // The maths is done here, so the total always matches the quantity.
     final sheetPrice = pricePerSquareFoot * sheetArea;
     final total = sheetPrice * quantity;
@@ -106,7 +124,7 @@ class _OrderSummaryPageState extends State<OrderSummaryPage> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: Image.asset(
-                            'assets/images/club_prime.png',
+                            productImage,
                             width: 80,
                             height: 90,
                             fit: BoxFit.cover,
@@ -117,23 +135,23 @@ class _OrderSummaryPageState extends State<OrderSummaryPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Club Prime Plywood',
-                                style: TextStyle(
+                              Text(
+                                productName,
+                                style: const TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
                                   color: ColorResources.primary,
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              const Text(
-                                'CenturyPly • 19 mm • 8 × 4 ft',
-                                style: TextStyle(color: ColorResources.text),
+                              Text(
+                                '$productBrand • $productThickness • 8 × 4 ft',
+                                style: const TextStyle(color: ColorResources.text),
                               ),
                               const SizedBox(height: 8),
-                              const Text(
-                                '₹145 / sq.ft',
-                                style: TextStyle(color: ColorResources.primary),
+                              Text(
+                                '₹$pricePerSquareFoot / sq.ft',
+                                style: const TextStyle(color: ColorResources.primary),
                               ),
                             ],
                           ),
@@ -333,7 +351,12 @@ class _OrderSummaryPageState extends State<OrderSummaryPage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => PaymentPage(quantity: quantity),
+                      builder: (context) => PaymentPage(
+                        quantity: quantity,
+                        product: widget.product,
+                        totalAmount: total.toDouble(),
+                        deliveryAddress: addressController.text.trim(),
+                      ),
                     ),
                   );
                 },
